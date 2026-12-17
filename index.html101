@@ -1,1 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكسب (نسخة تجريبية) | منصة المهام والمحفظة</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 14px 12px 40px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #132238, #1e293b);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #06281e;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .user-pill {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rate-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .rate-box strong {
+      color: var(--accent);
+      display: block;
+      font-size: 13px;
+    }
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .bal-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .bal-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bal-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .account-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .account-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #334155;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e23;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .task-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reward-tag {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    button.btn, a.btn {
+      background: var(--accent);
+      color: #052e23;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button.btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-secondary, a.btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    button.btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .wa-box {
+      background: #062e24;
+      border: 1px solid #10b981;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .wa-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin-bottom: 6px;
+    }
+
+    .wa-msg-preview {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 12px;
+      white-space: pre-line;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .wa-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wa-actions > * {
+      flex: 1 1 140px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .calc-preview {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      color: #cbd5e1;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tx-side {
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    .tx-wa-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #34d399;
+      text-decoration: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .b-pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .b-done {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 99;
+      max-width: 92vw;
+      text-align: center;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="logo">م</div>
+          <div>
+            <h1>مكسب | Maksab (تجريبي)</h1>
+            <div class="sub">إدارة رصيد USD / SYP وطلبات شام كاش</div>
+            <div class="user-pill" id="headerUserBadge">حساب زائر (غير مسجل)</div>
+          </div>
+        </div>
+        <div class="rate-box">
+          <span>سعر الصرف</span>
+          <strong id="rateLabel">1$ = 15,000 ل.س</strong>
+        </div>
+      </div>
+
+      <div class="balance-grid">
+        <div class="bal-card">
+          <div class="bal-label">الرصيد بالدولار (USD)</div>
+          <div class="bal-val" id="balUsd">$0.00</div>
+        </div>
+        <div class="bal-card">
+          <div class="bal-label">المعادل بالليرة (SYP)</div>
+          <div class="bal-val" id="balSyp">0 ل.س</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- بطاقة إنشاء / تسجيل الدخول / إدارة الحساب -->
+    <section class="card" id="accountCard">
+      <h2>حساب المستخدم</h2>
+
+      <!-- عرض الحساب النشط -->
+      <div id="accountProfileView" class="account-box hidden">
+        <div class="account-summary">
+          <div>
+            <div><strong id="profileNameText">—</strong></div>
+            <div class="sub" id="profileContactText">رقم التواصل: غير محدد</div>
+          </div>
+          <span class="badge b-done">مسجل الدخول</span>
+        </div>
+        <div class="account-actions">
+          <button type="button" id="editAccountBtn" class="btn btn-sm btn-secondary">تعديل البيانات</button>
+          <button type="button" id="logoutAccountBtn" class="btn btn-sm btn-secondary">تسجيل خروج</button>
+          <button type="button" id="deleteAccountBtn" class="btn btn-sm btn-danger">حذف الحساب</button>
+        </div>
+      </div>
+
+      <!-- نموذج إنشاء حساب أو تسجيل الدخول -->
+      <div id="authContainer">
+        <div class="mode-switch">
+          <button type="button" id="modeRegisterBtn" class="mode-btn active">إنشاء حساب جديد</button>
+          <button type="button" id="modeLoginBtn" class="mode-btn">تسجيل الدخول</button>
+        </div>
+
+        <form id="accountForm">
+          <div class="field">
+            <label for="accName">الاسم أو اسم المستخدم *</label>
+            <input id="accName" type="text" placeholder="مثال: أحمد أو @ahmad_99" required />
+          </div>
+
+          <div class="field">
+            <label for="accPassword">كلمة المرور *</label>
+            <input id="accPassword" type="password" minlength="6" dir="ltr" placeholder="مثال: pass1234" required />
+            <div class="field-hint">6 أحرف على الأقل وتحتوي على أحرف إنكليزية وأرقام معاً.</div>
+          </div>
+
+          <div class="field" id="phoneFieldGroup">
+            <label for="accPhone">رقم الهاتف / واتساب للتواصل (اختياري)</label>
+            <input id="accPhone" type="tel" placeholder="مثال: 09XXXXXXXX" />
+          </div>
+
+          <button type="submit" id="authSubmitBtn" class="btn" style="width: 100%;">حفظ وإنشاء الحساب</button>
+        </form>
+      </div>
+
+      <div class="notice">يُحفظ الحساب محلياً على متصفح هذا الجهاز (بدون خادم خارجي)، وتُضمّن بياناته تلقائياً في طلبات شام كاش.</div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tasks">المهام</button>
+      <button class="tab-btn" data-tab="shamcash">شام كاش</button>
+      <button class="tab-btn" data-tab="convert">تحويل وسعر</button>
+    </nav>
+
+    <!-- قسم المهام -->
+    <section id="tab-tasks" class="card">
+      <h2>المهام المتاحة</h2>
+      <div id="tasksContainer"></div>
+      <div class="notice">يتم حفظ رصيدك وسجل طلباتك محلياً على متصفح هاتفك تلقائياً.</div>
+    </section>
+
+    <!-- قسم شام كاش -->
+    <section id="tab-shamcash" class="card hidden">
+      <h2>إيداع وسحب عبر شام كاش</h2>
+      <form id="shamForm">
+        <div class="field">
+          <label for="txType">نوع العملية</label>
+          <select id="txType">
+            <option value="deposit">إيداع رصيد إلى مكسب</option>
+            <option value="withdraw">سحب أرباح إلى شام كاش</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="txCurrency">العملة</label>
+          <select id="txCurrency">
+            <option value="USD">دولار أمريكي (USD)</option>
+            <option value="SYP">ليرة سورية (SYP)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="txAmount">المبلغ</label>
+          <input id="txAmount" type="number" step="any" min="0.01" placeholder="مثال: 10 أو 150000" required />
+        </div>
+
+        <div class="field">
+          <label for="shamAccount">رقم حساب أو معرف محفظة شام كاش</label>
+          <input id="shamAccount" type="text" placeholder="أدخل حساب شام كاش الخاص بك" required />
+        </div>
+
+        <div class="field">
+          <label for="txRef">رقم العملية / ملاحظة (اختياري)</label>
+          <input id="txRef" type="text" placeholder="رقم الحوالة أو ملاحظة قصيرة" />
+        </div>
+
+        <div class="calc-preview" id="txPreview">المعادل التقريبي سيظهر هنا عند إدخال المبلغ.</div>
+
+        <button type="submit" class="btn" style="width: 100%;">تسجيل الطلب وتجهيز واتساب</button>
+      </form>
+
+      <div id="waReadyBox" class="wa-box hidden">
+        <div class="wa-box-title">الطلب جاهز للإرسال عبر واتساب</div>
+        <div id="waMessagePreview" class="wa-msg-preview"></div>
+        <div class="wa-actions">
+          <a id="waDirectLink" class="btn" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a>
+          <button id="copyWaBtn" type="button" class="btn btn-secondary">نسخ نص الطلب</button>
+        </div>
+      </div>
+
+      <h2 style="margin-top: 20px;">سجل الطلبات الأخيرة</h2>
+      <div id="txList" class="tx-list"></div>
+    </section>
+
+    <!-- قسم التحويل وسعر الصرف -->
+    <section id="tab-convert" class="card hidden">
+      <h2>محول العملات وتحديث سعر الصرف</h2>
+
+      <div class="field">
+        <label for="rateInput">سعر صرف الدولار مقابل الليرة السورية (ل.س لكل 1$)</label>
+        <input id="rateInput" type="number" step="1" min="100" />
+      </div>
+      <button id="saveRateBtn" type="button" class="btn btn-secondary" style="width: 100%; margin-bottom: 16px;">
+        حفظ سعر الصرف الجديد
+      </button>
+
+      <div class="field">
+        <label for="convAmount">قيمة للتحويل</label>
+        <input id="convAmount" type="number" step="any" min="0" value="10" />
+      </div>
+
+      <div class="field">
+        <label for="convDir">اتجاه التحويل</label>
+        <select id="convDir">
+          <option value="usd2syp">من دولار (USD) إلى ليرة سورية (SYP)</option>
+          <option value="syp2usd">من ليرة سورية (SYP) إلى دولار (USD)</option>
+        </select>
+      </div>
+
+      <div class="calc-preview" id="convResult">النتيجة: —</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "maksab_test_state_v4";
+    const WHATSAPP_PHONE = "963941725707";
+
+    const DEFAULT_TASKS = [
+      { id: "t1", title: "مشاركة رابط المنصة مع صديق", desc: "مهمة تعريفية سريعة", rewardUsd: 0.5 },
+      { id: "t2", title: "تعبئة استبيان تجربة المستخدم", desc: "يستغرق أقل من دقيقتين", rewardUsd: 1.0 },
+      { id: "t3", title: "تقييم واجهة الحساب والمحفظة", desc: "إبداء رأيك حول الوضوح والسرعة", rewardUsd: 0.75 }
+    ];
+
+    const defaultState = {
+      user: null,
+      isLoggedIn: false,
+      rate: 15000,
+      balanceUsd: 0,
+      completedTasks: [],
+      transactions: []
+    };
+
+    let lastOrderText = "";
+    let authMode = "register"; // "register" | "login"
+
+    function isValidAlphanumericPassword(pass) {
+      const str = String(pass || "");
+      return str.length >= 6 && /[A-Za-z]/.test(str) && /[0-9]/.test(str);
+    }
+
+    function hashPasswordLocal(pass) {
+      let hash = 2166136261;
+      const str = String(pass);
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return "hp_" + (hash >>> 0).toString(16);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        const validUser = parsed.user && parsed.user.name && parsed.user.passwordHash
+          ? {
+              name: String(parsed.user.name),
+              passwordHash: String(parsed.user.passwordHash),
+              phone: parsed.user.phone ? String(parsed.user.phone) : ""
+            }
+          : null;
+
+        return {
+          user: validUser,
+          isLoggedIn: Boolean(validUser && parsed.isLoggedIn),
+          rate: Number(parsed.rate) > 0 ? Number(parsed.rate) : defaultState.rate,
+          balanceUsd: Number(parsed.balanceUsd) >= 0 ? Number(parsed.balanceUsd) : 0,
+          completedTasks: Array.isArray(parsed.completedTasks) ? parsed.completedTasks : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.style.display = "none";
+      }, 2600);
+    }
+
+    function formatUsd(val) {
+      return "$" + Number(val || 0).toFixed(2);
+    }
+
+    function formatSyp(val) {
+      return Math.round(Number(val || 0)).toLocaleString("ar-SY") + " ل.س";
+    }
+
+    function buildWhatsAppUrl(message) {
+      const cleanPhone = String(WHATSAPP_PHONE || "").replace(/\D/g, "");
+      const encoded = encodeURIComponent(message);
+      return cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+    }
+
+    function formatOrderMessage(order) {
+      const activeUser = state.user && state.user.name ? state.user : null;
+      const userName = activeUser ? activeUser.name : "زائر";
+      const userPhone = activeUser && activeUser.phone ? activeUser.phone : "";
+
+      return [
+        "طلب جديد في منصة مكسب (شام كاش)",
+        `رقم الطلب: ${order.id}`,
+        `المستخدم: ${userName}`,
+        userPhone ? `رقم التواصل: ${userPhone}` : null,
+        `النوع: ${order.type}`,
+        `المبلغ ($): ${order.amountUsd}`,
+        `المبلغ (ل.س): ${formatSyp(order.amountSyp)}`,
+        `حساب شام كاش: ${order.account}`,
+        order.ref ? `ملاحظة/مرجع: ${order.ref}` : null,
+        `الوقت: ${order.time}`
+      ].filter(Boolean).join("\n");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const regBtn = document.getElementById("modeRegisterBtn");
+      const loginBtn = document.getElementById("modeLoginBtn");
+      const phoneGroup = document.getElementById("phoneFieldGroup");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      if (mode === "login") {
+        regBtn.classList.remove("active");
+        loginBtn.classList.add("active");
+        phoneGroup.classList.add("hidden");
+        submitBtn.textContent = "تس
