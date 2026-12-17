@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مكسب | Maksab</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--card2:#f1f5f9;--text:#0f172a;--muted:#64748b;--accent:#ea580c;--accent2:#f97316;--accent-soft:rgba(234,88,12,.11);--ok:#16a34a;--ok-soft:rgba(22,163,74,.12);--danger:#dc2626;--border:#e2e8f0;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:0 0 86px}
+.app{max-width:540px;margin:0 auto;min-height:100vh}
+.sub,.hint,.notice{font-size:12px;color:var(--muted)}
+.hint{font-size:11px;margin-top:5px}
+.notice{margin-top:10px}
+h1{margin:0;font-size:20px;font-weight:800}
+h2{margin:0 0 12px;font-size:16px;font-weight:800}
+.hidden{display:none!important}
+
+/* Auth Screen */
+.auth-screen{padding:28px 18px 36px;display:flex;flex-direction:column;justify-content:center;min-height:92vh}
+.brand-hero{text-align:center;margin-bottom:24px}
+.brand-mark{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:28px;font-weight:900;display:grid;place-items:center;margin:0 auto 12px;box-shadow:0 10px 24px rgba(234,88,12,.25)}
+.brand-title{font-size:24px;font-weight:900;color:var(--accent);letter-spacing:.2px}
+.brand-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px 16px;box-shadow:0 6px 24px rgba(15,23,42,.04)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card2);padding:4px;border-radius:12px;margin-bottom:16px}
+.auth-tab{border:none;background:transparent;color:var(--muted);font-weight:800;font-size:13px;padding:9px;border-radius:9px;cursor:pointer}
+.auth-tab.active{background:var(--card);color:var(--accent);box-shadow:0 2px 6px rgba(15,23,42,.06)}
+.auth-links{margin-top:14px;text-align:center;font-size:12px;color:var(--muted);display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.link-btn{background:none;border:none;color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+.guest-btn{width:100%;margin-top:10px;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-weight:800;font-size:13px;cursor:pointer}
+
+/* Main Profile & Header */
+.top-hero{background:linear-gradient(135deg,#ea580c,#fb923c);color:#fff;padding:20px 16px 26px;border-bottom-left-radius:24px;border-bottom-right-radius:24px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.hero-brand{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
+.hero-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;cursor:pointer}
+.profile-row{display:flex;align-items:center;gap:12px}
+.avatar{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.65);display:grid;place-items:center;font-size:22px;font-weight:900;flex-shrink:0}
+.profile-name{font-size:18px;font-weight:900;line-height:1.25}
+.vip-chip{display:inline-block;margin-top:5px;background:#fef08a;color:#713f12;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px}
+
+.stats-strip{background:var(--card);border:1px solid var(--border);border-radius:16px;margin:-14px 12px 14px;padding:12px 8px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;box-shadow:0 6px 18px rgba(15,23,42,.05);position:relative;z-index:2}
+.stat-cell{padding:0 6px;border-left:1px solid var(--border)}
+.stat-cell:last-child{border-left:none}
+.stat-val{font-size:16px;font-weight:900;color:var(--text)}
+.stat-val.accent{color:var(--accent)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+.section-wrap{padding:0 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:15px;margin-bottom:14px;box-shadow:0 3px 12px rgba(15,23,42,.03)}
+
+/* Quick Menu Grid */
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu-tile{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:13px 8px;text-align:center;cursor:pointer;text-decoration:none;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s ease,border-color .12s ease}
+.menu-tile:active{transform:scale(.98)}
+.menu-tile.active-tile{border-color:var(--accent);background:var(--accent-soft)}
+.tile-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;font-weight:800;background:var(--card);border:1px solid var(--border)}
+.tile-title{font-size:12px;font-weight:800;line-height:1.25}
+
+/* Progress & Tasks */
+.progress-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px}
+.progress-track{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .25s ease}
+.task-item{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.task-item:last-child{margin-bottom:0}
+.task-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.task-title{font-weight:800;font-size:14px}
+.reward{color:var(--ok);font-weight:900;font-size:13px;margin-top:5px;display:block}
+.task-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+
+/* Buttons & Forms */
+button.btn,a.btn{background:var(--accent);color:#fff;border:none;border-radius:11px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;flex-shrink:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button.btn-sm,a.btn-sm{padding:7px 11px;font-size:12px;border-radius:9px}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn-sec,a.btn-sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+button.btn-del{background:rgba(220,38,38,.1);color:var(--danger);border:1px solid rgba(220,38,38,.28)}
+.field{margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}
+input,select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:11px 12px;font-size:14px}
+input:focus,select:focus{outline:none;border-color:var(--accent);background:#fff}
+
+/* ShamCash & QR */
+.ref-box{background:var(--accent-soft);border:1px solid rgba(234,88,12,.35);border-radius:14px;padding:12px;margin-bottom:14px}
+.ref-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.ref-code{font-family:monospace;font-size:12px;font-weight:800;color:#9a3412;background:#fff;border:1px solid rgba(234,88,12,.3);padding:7px 10px;border-radius:9px;user-select:all;word-break:break-all;display:inline-block}
+.qr-panel{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(234,88,12,.3)}
+.qr-preview-box{margin-top:8px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.qr-preview-box img{max-width:220px;width:100%;max-height:300px;object-fit:contain;border-radius:8px;display:block;margin:0 auto}
+.wa-box{background:var(--ok-soft);border:1px solid rgba(22,163,74,.4);border-radius:14px;padding:12px;margin-top:12px}
+.wa-title{font-size:13px;font-weight:900;color:var(--ok);margin-bottom:6px}
+.wa-prev{background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:12px;white-space:pre-line;color:var(--text);margin-bottom:10px}
+.wa-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wa-actions>*{flex:1 1 140px}
+
+/* Transactions */
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-row{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tx-side{text-align:left;flex-shrink:0}
+.tx-wa{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:var(--ok);text-decoration:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-top:4px}
+.b-pend{background:rgba(234,179,8,.18);color:#a16207}
+.b-done{background:var(--ok-soft);color:var(--ok)}
+
+/* Bottom Nav */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -4px 16px rgba(15,23,42,.05)}
+.nav-btn{background:transparent;border:none;color:var(--muted);padding:6px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.nav-btn.active{color:var(--accent);background:var(--accent-soft)}
+.nav-ico{font-size:17px;line-height:1.1}
+
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;font-weight:700;z-index:99;max-width:92vw;text-align:center;display:none;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- شاشة الدخول / إنشاء الحساب -->
+  <section id="authScreen" class="auth-screen">
+    <div class="brand-hero">
+      <div class="brand-mark">م</div>
+      <div class="brand-title">مكسب | Maksab</div>
+      <div class="brand-sub">إنجاز المهام وإدارة الرصيد عبر شام كاش</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" id="modeLoginBtn" class="auth-tab active">تسجيل الدخول</button>
+        <button type="button" id="modeRegisterBtn" class="auth-tab">تسجيل مجاني</button>
+      </div>
+
+      <form id="accountForm">
+        <div class="field">
+          <label for="accName">اسم المستخدم أو الاسم *</label>
+          <input id="accName" type="text" placeholder="مثال: أحمد أو @ahmad_99" required/>
+        </div>
+        <div class="field">
+          <label for="accPassword">كلمة المرور *</label>
+          <input id="accPassword" type="password" minlength="6" dir="ltr" placeholder="مثال: pass1234" required/>
+          <div class="hint">6 أحرف على الأقل وتحتوي على أحرف إنكليزية وأرقام معاً.</div>
+        </div>
+        <div class="field hidden" id="phoneFieldGroup">
+          <label for="accPhone">رقم الهاتف / واتساب للتواصل (اختياري)</label>
+          <input id="accPhone" type="tel" placeholder="مثال: 09XXXXXXXX"/>
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn" style="width:100%">تسجيل الدخول</button>
+      </form>
+
+      <div class="auth-links">
+        <button type="button" id="forgotPassBtn" class="link-btn">نسيت كلمة المرور؟</button>
+        <span>•</span>
+        <a id="authSupportLink" href="#" target="_blank" rel="noopener" class="link-btn">خدمة العملاء (تلجرام)</a>
+      </div>
+
+      <button type="button" id="continueGuestBtn" class="guest-btn">متابعة التصفح كزائر</button>
+      <div class="notice" style="text-align:center">يُحفظ الحساب محلياً على متصفح هذا الجهاز دون خادم خارجي.</div>
+    </div>
+  </section>
+
+  <!-- الواجهة الداخلية الرئيسية -->
+  <div id="mainApp" class="hidden">
+    <header class="top-hero">
+      <div class="hero-top">
+        <div class="hero-brand"><span>مكسب | Maksab</span></div>
+        <button type="button" id="authActionHeaderBtn" class="hero-badge">حسابي</button>
+      </div>
+      <div class="profile-row">
+        <div class="avatar" id="avatarLetter">م</div>
+        <div>
+          <div class="profile-name" id="profileNameText">زائر</div>
+          <div style="font-size:12px;opacity:.92" id="profileContactText">رقم التواصل: غير محدد</div>
+          <span class="vip-chip" id="accountStatusChip">حساب زائر</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <div class="stat-val accent" id="balUsd">$0.00</div>
+        <div class="stat-lbl">رصيد الحساب</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val" id="completedCountLabel">0 / 0</div>
+        <div class="stat-lbl">المهام المكتملة</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val" id="txCountLabel">0</div>
+        <div class="stat-lbl">العمليات</div>
+      </div>
+    </div>
+
+    <div class="section-wrap">
+      <!-- شبكة الخدمات السريعة -->
+      <section class="card" style="padding:12px">
+        <div class="menu-grid">
+          <button type="button" class="menu-tile active-tile" data-tab="tasks">
+            <div class="tile-icon">✅</div>
+            <div class="tile-title">المهام</div>
+          </button>
+          <button type="button" class="menu-tile" data-tab="shamcash">
+            <div class="tile-icon">💳</div>
+            <div class="tile-title">شام كاش</div>
+          </button>
+          <a id="supportTileLink" class="menu-tile" href="#" target="_blank" rel="noopener">
+            <div class="tile-icon">💬</div>
+            <div class="tile-title">خدمة العملاء</div>
+          </a>
+          <button type="button" class="menu-tile" data-tab="history">
+            <div class="tile-icon">🧾</div>
+            <div class="tile-title">الطلبات</div>
+          </button>
+          <button type="button" class="menu-tile" data-tab="account">
+            <div class="tile-icon">⚙️</div>
+            <div class="tile-title">إعدادات الحساب</div>
+          </button>
+          <button type="button" id="quickDepositShortcut" class="menu-tile">
+            <div class="tile-icon">📲</div>
+            <div class="tile-title">إيداع سريع</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- تبويب المهام -->
+      <section id="tab-tasks" class="card">
+        <h2>المهام المتاحة</h2>
+        <div class="progress-box">
+          <div class="progress-top">
+            <span>تقدم إنجاز المهام</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div id="tasksContainer"></div>
+        <div class="notice">يتم حفظ رصيدك وسجل عملياتك محلياً على متصفح هاتفك تلقائياً.</div>
+      </section>
+
+      <!-- تبويب شام كاش -->
+      <section id="tab-shamcash" class="card hidden">
+        <h2>إيداع وسحب عبر شام كاش</h2>
+        <div id="depositRefBox" class="ref-box">
+          <div class="ref-top">
+            <div>
+              <strong style="font-size:13px;color:#9a3412">معرّف استقبال الإيداعات الخاص بالمنصة (شام كاش)</strong>
+              <div class="sub">حوّل المبلغ إلى هذا المعرّف أو امسح رمز QR، ثم سجّل الطلب وأدخل رقم المرجع.</div>
+            </div>
+            <button type="button" id="copyDepositCodeBtn" class="btn btn-sm btn-sec">نسخ المعرّف</button>
+          </div>
+          <div style="margin-top:8px"><span class="ref-code" id="depositCodeDisplay"></span></div>
+
+          <div class="qr-panel">
+            <div class="sub" style="color:#0f172a;font-weight:800">رمز QR لحساب استقبال الإيداعات</div>
+            <div class="qr-preview-box">
+              <img id="depositQrImg" src="IMG-20261217-WA0011.jpg" alt="رمز QR لحساب استقبال شام كاش"/>
+            </div>
+          </div>
+        </div>
+
+        <form id="shamForm">
+          <div class="field">
+            <label for="txType">نوع العملية</label>
+            <select id="txType">
+              <option value="deposit">إيداع رصيد إلى مكسب</option>
+              <option value="withdraw">سحب أرباح إلى شام كاش</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txAmount">المبلغ بالدولار (USD)</label>
+            <input id="txAmount" type="number" step="any" min="0.01" placeholder="مثال: 10" required/>
+          </div>
+          <div class="field">
+            <label for="shamAccount" id="shamAccountLabel">رقم حساب أو معرف محفظة المودِع على شام كاش *</label>
+            <input id="shamAccount" type="text" placeholder="أدخل حسابك الذي حوّلت منه أو معرّفك" required/>
+          </div>
+          <div class="field">
+            <label for="txRef" id="txRefLabel">رقم مرجع الحوالة / إثبات الإيداع (مهم للمطابقة)</label>
+            <input id="txRef" type="text" placeholder="مثال: رقم عملية التحويل أو اسم المرسل"/>
+          </div>
+          <button type="submit" class="btn" style="width:100%">تسجيل الطلب وتجهيز واتساب</button>
+        </form>
+
+        <div id="waReadyBox" class="wa-box hidden">
+          <div class="wa-title">الطلب جاهز للإرسال عبر واتساب</div>
+          <div id="waMessagePreview" class="wa-prev"></div>
+          <div class="wa-actions">
+            <a id="waDirectLink" class="btn" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a>
+            <button id="copyWaBtn" type="button" class="btn btn-sec">نسخ نص الطلب</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب سجل الطلبات -->
+      <section id="tab-history" class="card hidden">
+        <h2>سجل العمليات والطلبات</h2>
+        <div id="txList" class="tx-list"></div>
+      </section>
+
+      <!-- تبويب إعدادات الحساب -->
+      <section id="tab-account" class="card hidden">
+        <h2>إعدادات الحساب</h2>
+        <div id="loggedAccountActions" class="hidden">
+          <div class="field">
+            <label for="editNameInput">تعديل الاسم أو اسم المستخدم</label>
+            <input id="editNameInput" type="text"/>
+          </div>
+          <div class="field">
+            <label for="editPhoneInput">رقم الهاتف / واتساب</label>
+            <input id="editPhoneInput" type="tel"/>
+          </div>
+          <button type="button" id="saveProfileBtn" class="btn" style="width:100%;margin-bottom:10px">حفظ التعديلات</button>
+          <div style="display:flex;gap:8px">
+            <button type="button" id="logoutBtn" class="btn btn-sec" style="flex:1">تسجيل خروج</button>
+            <button type="button" id="deleteAccountBtn" class="btn btn-del" style="flex:1">حذف الحساب</button>
+          </div>
+        </div>
+        <div id="guestAccountNotice">
+          <div class="notice">أنت تتصفح كزائر حالياً. يمكنك تسجيل الدخول أو إنشاء حساب ليُحفظ اسمك ورقم تواصلك في الطلبات.</div>
+          <button type="button" id="goToAuthFromSettingsBtn" class="btn" style="width:100%;margin-top:12px">الانتقال إلى تسجيل الدخول / إنشاء حساب</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <nav id="bottomNav" class="bottom-nav hidden" aria-label="التنقل السفلي">
+    <button type="button" class="nav-btn active" data-tab="tasks">
+      <span class="nav-ico">✅</span>
+      <span>المهام</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="shamcash">
+      <span class="nav-ico">💳</span>
+      <span>شام كاش</span>
+    </button>
+    <a id="navSupportLink" class="nav-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none">
+      <span class="nav-ico">💬</span>
+      <span>الدعم</span>
+    </a>
+    <button type="button" class="nav-btn" data-tab="account">
+      <span class="nav-ico">👤</span>
+      <span>حسابي</span>
+    </button>
+  </nav>
+
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY="maksab_main_state_v2";
+const WHATSAPP_PHONE="963941725707";
+const TELEGRAM_USERNAME="makasib12";
+const MY_SHAMCASH_DEPOSIT_CODE="b34e74b44d8bfa0dfff6492e5c60c85c";
+
+const DEFAULT_TASKS=[
+  {id:"t1",tag:"سريعة • دقيقة",title:"مشاركة رابط المنصة مع صديق",desc:"مهمة تعريفية سريعة وسهلة",rewardUsd:0.50,url:""},
+  {id:"t2",tag:"استبيان",title:"تعبئة استبيان تجربة المستخدم",desc:"إبداء رأيك حول سهولة الواجهة والسرعة",rewardUsd:1.00,url:""},
+  {id:"t3",tag:"تقييم",title:"تقييم تجربة الإيداع والمحفظة",desc:"ملاحظاتك تساعدنا على تحسين المنصة",rewardUsd:0.75,url:""}
+];
+
+const defaultState={
+  user:null,
+  isLoggedIn:false,
+  guestMode:false,
+  balanceUsd:0,
+  completedTasks:[],
+  transactions:[]
+};
+
+let lastOrderText="";
+let authMode="login";
+
+function buildTelegramUrl(){
+  const clean=String(TELEGRAM_USERNAME||"").replace(/^@/,"").trim();
+  const u=state.user&&state.user.name?` (المستخدم: ${state.user.name})`:"";
+  const text=encodeURIComponent(`مرحباً فريق دعم مكسب${u}، لدي استفسار:`);
+  return clean?`https://t.me/${clean}?text=${text}`:"https://t.me/";
+}
+
+function isValidAlphanumericPassword(pass){
+  const s=String(pass||"");
+  return s.length>=6&&/[A-Za-z]/.test(s)&&/[0-9]/.test(s);
+}
+
+function hashPasswordLocal(pass){
+  let h=2166136261,s=String(pass);
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+  return"hp_"+(h>>>0).toString(16);
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return{...defaultState};
+    const p=JSON.parse(raw);
+    const validUser=p.user&&p.user.name&&p.user.passwordHash
+      ?{name:String(p.user.name),passwordHash:String(p.user.passwordHash),phone:p.user.phone?String(p.user.phone):""}
+      :null;
+    return{
+      user:validUser,
+      isLoggedIn:Boolean(validUser&&p.isLoggedIn),
+      guestMode:Boolean(p.guestMode),
+      balanceUsd:Number(p.balanceUsd)>=0?Number(p.balanceUsd):0,
+      completedTasks:Array.isArray(p.completedTasks)?p.completedTasks:[],
+      transactions:Array.isArray(p.transactions)?p.transactions:[]
+    };
+  }catch{return{...defaultState}}
+}
+
+let state=loadState();
+
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+  catch{showToast("تعذر حفظ البيانات محلياً")}
+}
+
+function showToast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.style.display="block";
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(()=>el.style.display="none",2600);
+}
+
+function formatUsd(v){return"$"+Number(v||0).toFixed(2)}
+
+function buildWhatsAppUrl(msg){
+  const clean=String(WHATSAPP_PHONE||"").replace(/\D/g,"");
+  const enc=encodeURIComponent(msg);
+  return clean?`https://wa.me/${clean}?text=${enc}`:`https://wa.me/?text=${enc}`;
+}
+
+function formatOrderMessage(o){
+  const u=state.user&&state.user.name?state.user:null;
+  return[
+    "طلب جديد في منصة مكسب (شام كاش)",
+    `رقم الطلب: ${o.id}`,
+    `المستخدم: ${u?u.name:"زائر"}`,
+    u&&u.phone?`رقم التواصل: ${u.phone}`:null,
+    `النوع: ${o.type}`,
+    o.depositCode?`معرّف استقبال الإيداع: ${o.depositCode}`:null,
+    `المبلغ: ${formatUsd(o.amountUsd)}`,
+    `حساب شام كاش للمستخدم: ${o.account}`,
+    o.ref?`رقم مرجع/ملاحظة: ${o.ref}`:null,
+    `الوقت: ${o.time}`
+  ].filter(Boolean).join("\n");
+}
+
+function syncSupportLinks(){
+  const url=buildTelegramUrl();
+  ["authSupportLink","supportTileLink","navSupportLink"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.href=url;
+  });
+}
+
+function syncShamModeUI(){
+  const isDeposit=document.getElementById("txType").value==="deposit";
+  const refBox=document.getElementById("depositRefBox");
+  if(isDeposit)refBox.classList.remove("hidden");
+  else refBox.classList.add("hidden");
+  document.getElementById("shamAccountLabel").textContent=isDeposit
+    ?"رقم حساب أو معرف محفظة المودِع على شام كاش *"
+    :"رقم حساب أو معرف محفظة شام كاش لاستلام السحب *";
+  document.getElementById("shamAccount").placeholder=isDeposit
+    ?"أدخل حسابك الذي حوّلت منه أو معرّفك"
+    :"أدخل حساب شام كاش الخاص بك";
+  document.getElementById("txRefLabel").textContent=isDeposit
+    ?"رقم مرجع الحوالة / إثبات الإيداع (مهم للمطابقة)"
+    :"رقم مرجع / ملاحظة (اختياري)";
+  document.getElementById("txRef").placeholder=isDeposit
+    ?"مثال: رقم عملية التحويل أو اسم المرسل"
+    :"رقم الحوالة أو ملاحظة قصيرة";
+}
+
+function setAuthMode(mode){
+  authMode=mode;
+  const loginBtn=document.getElementById("modeLoginBtn");
+  const regBtn=document.getElementById("modeRegisterBtn");
+  const phoneGrp=document.getElementById("phoneFieldGroup");
+  const submitBtn=document.getElementById("authSubmitBtn");
+  if(mode==="register"){
+    regBtn.classList.add("active");
+    loginBtn.classList.remove("active");
+    phoneGrp.classList.remove("hidden");
+    submitBtn.textContent="إنشاء حساب جديد";
+  }else{
+    loginBtn.classList.add("active");
+    regBtn.classList.remove("active");
+    phoneGrp.classList.add("hidden");
+    submitBtn.textContent="تسجيل الدخول";
+    if(state.user&&state.user.name)document.getElementById("accName").value=state.user.name;
+  }
+  document.getElementById("accPassword").value="";
+}
+
+function showAuthScreen(mode){
+  setAuthMode(mode||"login");
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("mainApp").classList.add("hidden");
+  document.getElementById("bottomNav").classList.add("hidden");
+}
+
+function showMainApp(initialTab){
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("mainApp").classList.remove("hidden");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  switchTab(initialTab||"tasks");
+}
+
+function switchTab(target){
+  if(!target)return;
+  ["tasks","shamcash","history","account"].forEach(n=>{
+    const sec=document.getElementById("tab-"+n);
+    if(!sec)return;
+    if(n===target)sec.classList.remove("hidden");
+    else sec.classList.add("hidden");
+  });
+  document.querySelectorAll(".menu-tile[data-tab]").forEach(t=>{
+    t.classList.toggle("active-tile",t.getAttribute("data-tab")===target);
+  });
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(b=>{
+    b.classList.toggle("active",b.getAttribute("data-tab")===target);
+  });
+}
+
+function renderProfile(){
+  const logged=Boolean(state.user&&state.isLoggedIn);
+  const nameText=logged?state.user.name:(state.user?"زائر ("+state.user.name+")":"حساب زائر");
+  const contactText=logged&&state.user.phone?"رقم التواصل: "+state.user.phone:"رقم التواصل: غير محدد";
+  document.getElementById("profileNameText").textContent=nameText;
+  document.getElementById("profileContactText").textContent=contactText;
+  document.getElementById("avatarLetter").textContent=(logged?state.user.name:"م").trim().charAt(0).toUpperCase()||"م";
+
+  const chip=document.getElementById("accountStatusChip");
+  const hdrBtn=document.getElementById("authActionHeaderBtn");
+  if(logged){
+    chip.textContent="حساب مفعل";
+    hdrBtn.textContent="إعدادات الحساب";
+    document.getElementById("loggedAccountActions").classList.remove("hidden");
+    document.getElementById("guestAccountNotice").classList.add("hidden");
+    document.getElementById("editNameInput").value=state.user.name;
+    document.getElementById("editPhoneInput").value=state.user.phone||"";
+  }else{
+    chip.textContent="وضع الزائر";
+    hdrBtn.textContent="تسجيل الدخول";
+    document.getElementById("loggedAccountActions").classList.add("hidden");
+    document.getElementById("guestAccountNotice").classList.remove("hidden");
+  }
+  syncSupportLinks();
+}
+
+function renderStats(){
+  const total=DEFAULT_TASKS.length;
+  const done=DEFAULT_TASKS.filter(t=>state.completedTasks.includes(t.id)).length;
+  const pct=total?Math.round((done/total)*100):0;
+  document.getElementById("balUsd").textContent=formatUsd(state.balanceUsd);
+  document.getElementById("completedCountLabel").textContent=`${done} / ${total}`;
+  document.getElementById("txCountLabel").textContent=String(state.transactions.length);
+  document.getElementById("progressText").textContent=`${pct}%`;
+  document.getElementById("progressFill").style.width=pct+"%";
+}
+
+function renderTasks(){
+  const c=document.getElementById("tasksContainer");
+  c.innerHTML="";
+  DEFAULT_TASKS.forEach(t=>{
+    const done=state.completedTasks.includes(t.id);
+    const row=document.createElement("div");
+    row.className="task-item";
+    const openLinkBtn=t.url?`<a class="btn btn-sm btn-sec" href="${t.url}" target="_blank" rel="noopener">فتح</a>`:"";
+    row.innerHTML=`
+      <div style="min-width:0">
+        <div class="task-meta"><span class="tag">${t.tag||"مهمة"}</span></div>
+        <div class="task-title">${t.title}</div>
+        <div class="sub">${t.desc}</div>
+        <span class="reward">المكافأة: ${formatUsd(t.rewardUsd)}</span>
+      </div>
+      <div class="task-actions">
+        ${openLinkBtn}
+        <button type="button" class="btn btn-sm" ${done?"disabled":""} data-task="${t.id}">${done?"مكتملة":"إتمام"}</button>
+      </div>`;
+    c.appendChild(row);
+  });
+
+  c.querySelectorAll("button[data-task]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const id=btn.getAttribute("data-task");
+      const t=DEFAULT_TASKS.find(x=>x.id===id);
+      if(!t||state.completedTasks.includes(id))return;
+      state.completedTasks.push(id);
+      state.balanceUsd=Number((state.balanceUsd+t.rewardUsd).toFixed(4));
+      state.transactions.unshift({
+        id:"TX-"+Date.now().toString().slice(-6),
+        type:"task",
+        label:"مكافأة مهمة: "+t.title,
+        amountText:"+"+formatUsd(t.rewardUsd),
+        status:"مكتملة",
+        time:new Date().toLocaleTimeString("ar-SY",{hour:"2-digit",minute:"2-digit"})
+      });
+      saveState();
+      renderStats();
+      renderTasks();
+      renderTransactions();
+      showToast("تمت إضافة المكافأة إلى رصيدك بنجاح");
+    });
+  });
+}
+
+function renderTransactions(){
+  const list=document.getElementById("txList");
+  if(!state.transactions.length){
+    list.innerHTML='<div class="notice">لا توجد عمليات مسجلة حتى الآن.</div>';
+    return;
+  }
+  list.innerHTML="";
+  state.transactions.slice(0,20).forEach(tx=>{
+    const item=document.createElement("div");
+    item.className="tx-row";
+    item.innerHTML=`
+      <div>
+        <div><strong>${tx.label}</strong></div>
+        <div class="sub">${tx.id} • ${tx.time}</div>
+        <span class="badge ${tx.status==="مكتملة"?"b-done":"b-pend"}">${tx.status}</span>
+      </div>
+      <div class="tx-side">
+        <div style="font-weight:900">${tx.amountText}</div>
+        ${tx.waText?`<a class="tx-wa" href="${buildWhatsAppUrl(tx.waText)}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+// أحداث الدخول والحساب
+document.getElementById("modeLoginBtn").addEventListener("click",()=>setAuthMode("login"));
+document.getElementById("modeRegisterBtn").addEventListener("click",()=>setAuthMode("register"));
+
+document.getElementById("forgotPassBtn").addEventListener("click",()=>{
+  if(!state.user){
+    showToast("لا يوجد حساب محفوظ على هذا الجهاز، يمكنك إنشاء حساب جديد");
+    setAuthMode("register");
+    return;
+  }
+  showToast("الحساب محفوظ محلياً؛ إذا نسيت كلمة المرور يمكنك حذف الحساب وإنشاء حساب جديد");
+});
+
+document.getElementById("continueGuestBtn").addEventListener("click",()=>{
+  state.guestMode=true;
+  saveState();
+  renderProfile();
+  showMainApp("tasks");
+});
+
+document.getElementById("accountForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=document.getElementById("accName").value.trim();
+  const password=document.getElementById("accPassword").value;
+  const phone=document.getElementById("accPhone").value.trim();
+  if(!name){showToast("يرجى إدخال اسم أو اسم مستخدم");return}
+  if(!isValidAlphanumericPassword(password)){
+    showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل وتحتوي على أحرف إنكليزية وأرقام");
+    return;
+  }
+  const incomingHash=hashPasswordLocal(password);
+  if(authMode==="login"){
+    if(!state.user){
+      showToast("لا يوجد حساب محفوظ على هذا الجهاز، اختر تسجيل مجاني أولاً");
+      return;
+    }
+    if(state.user.name.toLowerCase()!==name.toLowerCase()||state.user.passwordHash!==incomingHash){
+      showToast("اسم المستخدم أو كلمة المرور غير صحيحة");
+      return;
+    }
+    state.isLoggedIn=true;
+    state.guestMode=false;
+    saveState();
+    renderProfile();
+    showMainApp("tasks");
+    showToast("تم تسجيل الدخول بنجاح");
+    return;
+  }
+  state.user={name,passwordHash:incomingHash,phone};
+  state.isLoggedIn=true;
+  state.guestMode=false;
+  saveState();
+  renderProfile();
+  showMainApp("tasks");
+  showToast("تم إنشاء الحساب بنجاح");
+});
+
+document.getElementById("authActionHeaderBtn").addEventListener("click",()=>{
+  if(state.user&&state.isLoggedIn)switchTab("account");
+  else showAuthScreen("login");
+});
+
+document.getElementById("goToAuthFromSettingsBtn").addEventListener("click",()=>showAuthScreen("login"));
+
+document.getElementById("saveProfileBtn").addEventListener("click",()=>{
+  if(!state.user||!state.isLoggedIn)return;
+  const nextName=document.getElementById("editNameInput").value.trim();
+  const nextPhone=document.getElementById("editPhoneInput").value.trim();
+  if(!nextName){showToast("الاسم لا يمكن أن يكون فارغاً");return}
+  state.user={...state.user,name:nextName,phone:nextPhone};
+  saveState();
+  renderProfile();
+  showToast("تم حفظ بيانات الحساب");
+});
+
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+  state.isLoggedIn=false;
+  saveState();
+  renderProfile();
+  showAuthScreen("login");
+  showToast("تم تسجيل الخروج");
+});
+
+document.getElementById("deleteAccountBtn").addEventListener("click",()=>{
+  state.user=null;
+  state.isLoggedIn=false;
+  state.guestMode=false;
+  ["accName","accPassword","accPhone"].forEach(id=>document.getElementById(id).value="");
+  saveState();
+  renderProfile();
+  showAuthScreen("register");
+  showToast("تم حذف بيانات الحساب من هذا المتصفح");
+});
+
+// التنقل والأدوات
+document.querySelectorAll("[data-tab]").forEach(el=>{
+  el.addEventListener("click",()=>{
+    const tabName=el.getAttribute("data-tab");
+    if(!document.getElementById("mainApp").classList.contains("hidden"))switchTab(tabName);
+  });
+});
+
+document.getElementById("quickDepositShortcut").addEventListener("click",()=>{
+  document.getElementById("txType").value="deposit";
+  syncShamModeUI();
+  switchTab("shamcash");
+});
+
+document.getElementById("depositCodeDisplay").textContent=MY_SHAMCASH_DEPOSIT_CODE;
+document.getElementById("copyDepositCodeBtn").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(MY_SHAMCASH_DEPOSIT_CODE);showToast("تم نسخ معرّف الاستقبال بنجاح")}
+  catch{showToast("انسخ المعرّف الظاهر في المربع مباشرة")}
+});
+
+document.getElementById("txType").addEventListener("change",syncShamModeUI);
+
+document.getElementById("shamForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const type=document.getElementById("txType").value;
+  const amount=parseFloat(document.getElementById("txAmount").value);
+  const account=document.getElementById("shamAccount").value.trim();
+  const ref=document.getElementById("txRef").value.trim();
+  if(!amount||amount<=0||!account){showToast("يرجى إدخال مبلغ صحيح ورقم حساب شام كاش");return}
+  if(type==="withdraw"&&amount>state.balanceUsd+1e-9){showToast("الرصيد المتاح غير كافٍ لإتمام طلب السحب");return}
+  if(type==="withdraw")state.balanceUsd=Math.max(0,Number((state.balanceUsd-amount).toFixed(4)));
+
+  const txId="SC-"+Date.now().toString().slice(-6);
+  const timeNow=new Date().toLocaleTimeString("ar-SY",{hour:"2-digit",minute:"2-digit"});
+  const actionLabel=type==="deposit"?"إيداع شام كاش":"سحب شام كاش";
+  const depositCode=type==="deposit"?MY_SHAMCASH_DEPOSIT_CODE:"";
+  const waText=formatOrderMessage({
+    id:txId,
+    type:actionLabel,
+    depositCode,
+    amountUsd:amount.toFixed(2),
+    account,
+    ref,
+    time:timeNow
+  });
+
+  state.transactions.unshift({
+    id:txId,
+    type,
+    label:`${actionLabel} (${account})${ref?" - "+ref:""}`,
+    amountText:(type==="deposit"?"+":"-")+formatUsd(amount),
+    status:"قيد المراجعة",
+    time:timeNow,
+    waText
+  });
+  saveState();
+  renderStats();
+  renderTransactions();
+
+  lastOrderText=waText;
+  document.getElementById("waMessagePreview").textContent=waText;
+  document.getElementById("waDirectLink").href=buildWhatsAppUrl(waText);
+  document.getElementById("waReadyBox").classList.remove("hidden");
+  document.getElementById("txAmount").value="";
+  document.getElementById("txRef").value="";
+  showToast(type==="deposit"?"تم تسجيل طلب الإيداع وبانتظار مطابقة الحوالة":"تم تسجيل طلب السحب وتجهيز واتساب");
+});
+
+document.getElementById("copyWaBtn").addEventListener("click",async()=>{
+  if(!lastOrderText)return;
+  try{await navigator.clipboard.writeText(lastOrderText);showToast("تم نسخ تفاصيل الطلب")}
+  catch{showToast("انسخ النص الموضح في المربع مباشرة")}
+});
+
+// تهيئة أولية
+syncShamModeUI();
+renderProfile();
+renderStats();
+renderTasks();
+renderTransactions();
+
+if((state.user&&state.isLoggedIn)||state.guestMode){
+  showMainApp("tasks");
+}else{
+  showAuthScreen(state.user?"login":"register");
+}
+</script>
+</body>
+</html>
