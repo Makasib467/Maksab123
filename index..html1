@@ -1,1 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكسب (نسخة تجريبية) | منصة المهام والمحفظة</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 14px 12px 40px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #132238, #1e293b);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #06281e;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .rate-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .rate-box strong {
+      color: var(--accent);
+      display: block;
+      font-size: 13px;
+    }
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .bal-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .bal-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bal-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e23;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .task-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reward-tag {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    button.btn {
+      background: var(--accent);
+      color: #052e23;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .calc-preview {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      color: #cbd5e1;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .b-pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .b-done {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 99;
+      max-width: 92vw;
+      text-align: center;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="logo">م</div>
+          <div>
+            <h1>مكسب | Maksab (تجريبي)</h1>
+            <div class="sub">إدارة رصيد USD / SYP وطلبات شام كاش</div>
+          </div>
+        </div>
+        <div class="rate-box">
+          <span>سعر الصرف</span>
+          <strong id="rateLabel">1$ = 15,000 ل.س</strong>
+        </div>
+      </div>
+
+      <div class="balance-grid">
+        <div class="bal-card">
+          <div class="bal-label">الرصيد بالدولار (USD)</div>
+          <div class="bal-val" id="balUsd">$0.00</div>
+        </div>
+        <div class="bal-card">
+          <div class="bal-label">المعادل بالليرة (SYP)</div>
+          <div class="bal-val" id="balSyp">0 ل.س</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tasks">المهام</button>
+      <button class="tab-btn" data-tab="shamcash">شام كاش</button>
+      <button class="tab-btn" data-tab="convert">تحويل وسعر</button>
+    </nav>
+
+    <!-- قسم المهام -->
+    <section id="tab-tasks" class="card">
+      <h2>المهام المتاحة</h2>
+      <div id="tasksContainer"></div>
+      <div class="notice">يتم حفظ رصيدك وسجل طلباتك محلياً على متصفح هاتفك تلقائياً.</div>
+    </section>
+
+    <!-- قسم شام كاش -->
+    <section id="tab-shamcash" class="card hidden">
+      <h2>إيداع وسحب عبر شام كاش</h2>
+      <form id="shamForm">
+        <div class="field">
+          <label for="txType">نوع العملية</label>
+          <select id="txType">
+            <option value="deposit">إيداع رصيد إلى مكسب</option>
+            <option value="withdraw">سحب أرباح إلى شام كاش</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="txCurrency">العملة</label>
+          <select id="txCurrency">
+            <option value="USD">دولار أمريكي (USD)</option>
+            <option value="SYP">ليرة سورية (SYP)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="txAmount">المبلغ</label>
+          <input id="txAmount" type="number" step="any" min="0.01" placeholder="مثال: 10 أو 150000" required />
+        </div>
+
+        <div class="field">
+          <label for="shamAccount">رقم حساب أو معرف محفظة شام كاش</label>
+          <input id="shamAccount" type="text" placeholder="أدخل حساب شام كاش الخاص بك" required />
+        </div>
+
+        <div class="field">
+          <label for="txRef">رقم العملية / ملاحظة (اختياري)</label>
+          <input id="txRef" type="text" placeholder="رقم الحوالة أو ملاحظة قصيرة" />
+        </div>
+
+        <div class="calc-preview" id="txPreview">المعادل التقريبي سيظهر هنا عند إدخال المبلغ.</div>
+
+        <button type="submit" class="btn" style="width: 100%;">إرسال الطلب وتسجيله</button>
+      </form>
+
+      <h2 style="margin-top: 20px;">سجل الطلبات الأخيرة</h2>
+      <div id="txList" class="tx-list"></div>
+    </section>
+
+    <!-- قسم التحويل وسعر الصرف -->
+    <section id="tab-convert" class="card hidden">
+      <h2>محول العملات وتحديث سعر الصرف</h2>
+
+      <div class="field">
+        <label for="rateInput">سعر صرف الدولار مقابل الليرة السورية (ل.س لكل 1$)</label>
+        <input id="rateInput" type="number" step="1" min="100" />
+      </div>
+      <button id="saveRateBtn" type="button" class="btn btn-secondary" style="width: 100%; margin-bottom: 16px;">
+        حفظ سعر الصرف الجديد
+      </button>
+
+      <div class="field">
+        <label for="convAmount">قيمة للتحويل</label>
+        <input id="convAmount" type="number" step="any" min="0" value="10" />
+      </div>
+
+      <div class="field">
+        <label for="convDir">اتجاه التحويل</label>
+        <select id="convDir">
+          <option value="usd2syp">من دولار (USD) إلى ليرة سورية (SYP)</option>
+          <option value="syp2usd">من ليرة سورية (SYP) إلى دولار (USD)</option>
+        </select>
+      </div>
+
+      <div class="calc-preview" id="convResult">النتيجة: —</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "maksab_test_state_v1";
+
+    const DEFAULT_TASKS = [
+      { id: "t1", title: "مشاركة رابط المنصة مع صديق", desc: "مهمة تعريفية سريعة", rewardUsd: 0.5 },
+      { id: "t2", title: "تعبئة استبيان تجربة المستخدم", desc: "يستغرق أقل من دقيقتين", rewardUsd: 1.0 },
+      { id: "t3", title: "تقييم واجهة الحساب والمحفظة", desc: "إبداء رأيك حول الوضوح والسرعة", rewardUsd: 0.75 }
+    ];
+
+    const defaultState = {
+      rate: 15000,
+      balanceUsd: 0,
+      completedTasks: [],
+      transactions: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          rate: Number(parsed.rate) > 0 ? Number(parsed.rate) : defaultState.rate,
+          balanceUsd: Number(parsed.balanceUsd) >= 0 ? Number(parsed.balanceUsd) : 0,
+          completedTasks: Array.isArray(parsed.completedTasks) ? parsed.completedTasks : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.style.display = "none";
+      }, 2600);
+    }
+
+    function formatUsd(val) {
+      return "$" + Number(val || 0).toFixed(2);
+    }
+
+    function formatSyp(val) {
+      return Math.round(Number(val || 0)).toLocaleString("ar-SY") + " ل.س";
+    }
+
+    function renderBalances() {
+      const sypVal = state.balanceUsd * state.rate;
+      document.getElementById("rateLabel").textContent = "1$ = " + Number(state.rate).toLocaleString("ar-SY") + " ل.س";
+      document.getElementById("balUsd").textContent = formatUsd(state.balanceUsd);
+      document.getElementById("balSyp").textContent = formatSyp(sypVal);
+      document.getElementById("rateInput").value = state.rate;
+      renderConverter();
+      renderTxPreview();
+    }
+
+    function renderTasks() {
+      const container = document.getElementById("tasksContainer");
+      container.innerHTML = "";
+
+      DEFAULT_TASKS.forEach((task) => {
+        const done = state.completedTasks.includes(task.id);
+        const sypReward = formatSyp(task.rewardUsd * state.rate);
+
+        const row = document.createElement("div");
+        row.className = "task-item";
+        row.innerHTML = `
+          <div>
+            <div class="task-title">${task.title}</div>
+            <div class="task-meta">${task.desc}</div>
+            <span class="reward-tag">مكافأة: ${formatUsd(task.rewardUsd)} (${sypReward})</span>
+          </div>
+          <button class="btn" ${done ? "disabled" : ""} data-task="${task.id}">
+            ${done ? "مكتملة" : "إتمام"}
+          </button>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll("button[data-task]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-task");
+          const task = DEFAULT_TASKS.find((t) => t.id === id);
+          if (!task || state.completedTasks.includes(id)) return;
+
+          state.completedTasks.push(id);
+          state.balanceUsd = Number((state.balanceUsd + task.rewardUsd).toFixed(4));
+          state.transactions.unshift({
+            id: "TX-" + Date.now().toString().slice(-6),
+            type: "task",
+            label: "مكافأة مهمة: " + task.title,
+            amountText: "+" + formatUsd(task.rewardUsd),
+            status: "مكتملة",
+            time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })
+          });
+          saveState();
+          renderBalances();
+          renderTasks();
+          renderTransactions();
+          showToast("تمت إضافة المكافأة إلى رصيدك بنجاح");
+        });
+      });
+    }
+
+    function renderTxPreview() {
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const curr = document.getElementById("txCurrency").value;
+      const preview = document.getElementById("txPreview");
+
+      if (!amount || amount <= 0) {
+        preview.textContent = "المعادل التقريبي سيظهر هنا عند إدخال المبلغ.";
+        return;
+      }
+
+      if (curr === "USD") {
+        preview.textContent = "المعادل بالليرة السورية: " + formatSyp(amount * state.rate);
+      } else {
+        preview.textContent = "المعادل بالدولار الأمريكي: " + formatUsd(amount / state.rate);
+      }
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById("txList");
+      if (!state.transactions.length) {
+        list.innerHTML = '<div class="notice">لا توجد عمليات مسجلة حتى الآن.</div>';
+        return;
+      }
+
+      list.innerHTML = "";
+      state.transactions.slice(0, 15).forEach((tx) => {
+        const badgeClass = tx.status === "مكتملة" ? "b-done" : "b-pending";
+        const item = document.createElement("div");
+        item.className = "tx-row";
+        item.innerHTML = `
+          <div>
+            <div><strong>${tx.label}</strong></div>
+            <div class="sub">${tx.id} • ${tx.time}</div>
+            <span class="badge ${badgeClass}">${tx.status}</span>
+          </div>
+          <div style="font-weight: 800; text-align: left;">${tx.amountText}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderConverter() {
+      const val = parseFloat(document.getElementById("convAmount").value) || 0;
+      const dir = document.getElementById("convDir").value;
+      const out = document.getElementById("convResult");
+
+      if (dir === "usd2syp") {
+        out.textContent = "النتيجة: " + formatUsd(val) + " = " + formatSyp(val * state.rate);
+      } else {
+        out.textContent = "النتيجة: " + formatSyp(val) + " = " + formatUsd(val / state.rate);
+      }
+    }
+
+    async function sendTelegramOrderNotification(order) {
+      const BOT_TOKEN = "9131423763:AAHBGWRBHEQFqXC4pjLYl17fq_cKXyucZDQ";
+      const CHAT_ID = "9144741619";
+      const text =
+        `طلب جديد في منصة مكسب\n` +
+        `النوع: ${order.type}\n` +
+        `المبلغ ($): ${order.amountUsd}\n` +
+        `المبلغ (ل.س): ${order.amountSyp}\n` +
+        `الوسيلة: ${order.method}\n` +
+        `الحساب/المرجع: ${order.accountOrTx}`;
+
+      try {
+        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: CHAT_ID, text })
+        });
+      } catch (err) {
+        console.error("Telegram notification error:", err);
+      }
+    }
+
+    // التنقل بين التبويبات
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        ["tasks", "shamcash", "convert"].forEach((tabName) => {
+          document.getElementById("tab-" + tabName).classList.toggle("hidden", tabName !== target);
+        });
+      });
+    });
+
+    // نموذج شام كاش
+    document.getElementById("txAmount").addEventListener("input", renderTxPreview);
+    document.getElementById("txCurrency").addEventListener("change", renderTxPreview);
+
+    document.getElementById("shamForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = document.getElementById("txType").value;
+      const curr = document.getElementById("txCurrency").value;
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const account = document.getElementById("shamAccount").value.trim();
+      const ref = document.getElementById("txRef").value.trim();
+
+      if (!amount || amount <= 0 || !account) {
+        showToast("يرجى إدخال مبلغ صحيح ورقم حساب شام كاش");
+        return;
+      }
+
+      const amountUsd = curr === "USD" ? amount : amount / state.rate;
+
+      if (type === "withdraw" && amountUsd > state.balanceUsd + 1e-9) {
+        showToast("الرصيد المتاح غير كافٍ لإتمام طلب السحب");
+        return;
+      }
+
+      if (type === "withdraw") {
+        state.balanceUsd = Math.max(0, Number((state.balanceUsd - amountUsd).toFixed(4)));
+      }
+
+      const amountDisplay = curr === "USD" ? formatUsd(amount) : formatSyp(amount);
+      const actionLabel = type === "deposit" ? "إيداع شام كاش" : "سحب شام كاش";
+
+      state.transactions.unshift({
+        id: "SC-" + Date.now().toString().slice(-6),
+        type,
+        label: `${actionLabel} (${account})${ref ? " - " + ref : ""}`,
+        amountText: (type === "deposit" ? "+" : "-") + amountDisplay,
+        status: "قيد المراجعة",
+        time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })
+      });
+
+      saveState();
+      renderBalances();
+      renderTransactions();
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txRef").value = "";
+      renderTxPreview();
+      showToast("تم تسجيل طلب شام كاش بنجاح");
+
+      sendTelegramOrderNotification({
+        type: actionLabel,
+        amountUsd: amountUsd.toFixed(2),
+        amountSyp: curr === "SYP" ? amount : Math.round(amountUsd * state.rate),
+        method: "شام كاش",
+        accountOrTx: ref ? `${account} | مرجع: ${ref}` : account
+      });
+    });
+
+    // تحديث سعر الصرف والمحول
+    document.getElementById("saveRateBtn").addEventListener("click", () => {
+      const nextRate = parseFloat(document.getElementById("rateInput").value);
+      if (!nextRate || nextRate < 100) {
+        showToast("أدخل سعر صرف صحيح بالليرة السورية");
+        return;
+      }
+      state.rate = nextRate;
+      saveState();
+      renderBalances();
+      renderTasks();
+      showToast("تم تحديث سعر الصرف");
+    });
+
+    document.getElementById("convAmount").addEventListener("input", renderConverter);
+    document.getElementById("convDir").addEventListener("change", renderConverter);
+
+    // تشغيل العرض الأولي
+    renderBalances();
+    renderTasks();
+    renderTransactions();
+  </script>
+</body>
+</html>
