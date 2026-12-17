@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>مكسب | Maksab</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#0b1220;--text:#f8fafc;--muted:#94a3b8;--accent:#10b981;--danger:#ef4444;--border:#334155;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:14px 12px 40px}
+.app{max-width:540px;margin:0 auto;position:relative}
+header{background:linear-gradient(135deg,#132238,#1e293b);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;position:relative;z-index:1}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--accent);color:#06281e;font-weight:800;font-size:20px;display:grid;place-items:center;flex-shrink:0}
+h1{margin:0;font-size:19px}
+h2{margin:0 0 12px;font-size:16px}
+.sub,.hint,.notice{font-size:12px;color:var(--muted)}
+.hint{font-size:11px;margin-top:5px}
+.notice{margin-top:10px}
+.pill{margin-top:4px;display:inline-flex;align-items:center;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:#6ee7b7;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rate-box,.bal-card,.account-box,.task-item,.tx-row,.preview{background:var(--card2);border:1px solid var(--border);border-radius:10px}
+.rate-box{padding:8px 10px;font-size:12px;text-align:left;white-space:nowrap}
+.rate-box strong{color:var(--accent);display:block;font-size:13px}
+.balance-grid,.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-switch{gap:8px;margin-bottom:12px}
+.bal-card,.account-box{padding:12px}
+.account-box{border-radius:12px;margin-bottom:12px;font-size:13px}
+.bal-val{font-size:18px;font-weight:800;margin-top:2px}
+.acc-top,.acc-actions,.wa-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acc-top{justify-content:space-between;align-items:center}
+.acc-actions{margin-top:10px}
+.mode-btn{background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.mode-btn.active{background:#334155;color:var(--text);border-color:var(--accent)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;position:relative;z-index:20}
+.tab-btn{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:11px;padding:11px 8px;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;position:relative;z-index:21;user-select:none}
+.tab-btn.active{background:var(--accent);color:#052e23;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:15px;margin-bottom:14px;position:relative;z-index:2}
+.task-item{border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.task-item:last-child{margin-bottom:0}
+.task-title{font-weight:700;font-size:14px}
+.reward{color:var(--accent);font-weight:700;font-size:13px;margin-top:4px;display:block}
+button.btn,a.btn{background:var(--accent);color:#052e23;border:none;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;flex-shrink:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button.btn-sm{padding:7px 11px;font-size:12px}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn-sec,a.btn-sec{background:#334155;color:var(--text)}
+button.btn-del{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.ref-box{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.4);border-radius:12px;padding:12px;margin-bottom:12px}
+.ref-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ref-code{font-family:monospace;font-size:13px;font-weight:800;color:#6ee7b7;background:var(--card2);border:1px solid var(--border);padding:7px 10px;border-radius:8px;user-select:all;word-break:break-all;display:inline-block}
+.qr-panel{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(148,163,184,.3)}
+.qr-preview-box{margin-top:10px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.qr-preview-box img{max-width:210px;width:100%;max-height:280px;object-fit:contain;border-radius:8px;display:block;margin:0 auto}
+.wa-box{background:#062e24;border:1px solid #10b981;border-radius:12px;padding:12px;margin-top:12px}
+.wa-title{font-size:13px;font-weight:800;color:#6ee7b7;margin-bottom:6px}
+.wa-prev{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:12px;white-space:pre-line;color:#e2e8f0;margin-bottom:10px}
+.wa-actions>*{flex:1 1 140px}
+.field{margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:14px}
+input[type="file"]{padding:8px;font-size:12px}
+.preview{border-style:dashed;border-color:#475569;padding:10px 12px;font-size:13px;margin-bottom:12px;color:#cbd5e1}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-row{padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tx-side{text-align:left;flex-shrink:0}
+.tx-wa{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;color:#34d399;text-decoration:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-top:4px}
+.b-pend{background:rgba(245,158,11,.18);color:#fbbf24}
+.b-done{background:rgba(16,185,129,.18);color:#34d399}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#064e3b;color:#ecfdf5;border:1px solid #10b981;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:99;max-width:92vw;text-align:center;display:none}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="logo">م</div>
+        <div style="min-width:0">
+          <h1>مكسب | Maksab</h1>
+          <div class="sub">إدارة رصيد USD / SYP وطلبات شام كاش</div>
+          <div class="pill" id="headerUserBadge">حساب زائر (غير مسجل)</div>
+        </div>
+      </div>
+      <div class="rate-box"><span>سعر الصرف</span><strong id="rateLabel">1$ = 15,000 ل.س</strong></div>
+    </div>
+    <div class="balance-grid">
+      <div class="bal-card"><div class="sub">الرصيد بالدولار (USD)</div><div class="bal-val" id="balUsd">$0.00</div></div>
+      <div class="bal-card"><div class="sub">المعادل بالليرة (SYP)</div><div class="bal-val" id="balSyp">0 ل.س</div></div>
+    </div>
+  </header>
+
+  <section class="card" id="accountCard">
+    <h2>حساب المستخدم</h2>
+    <div id="accountProfileView" class="account-box hidden">
+      <div class="acc-top">
+        <div><strong id="profileNameText">—</strong><div class="sub" id="profileContactText">رقم التواصل: غير محدد</div></div>
+        <span class="badge b-done">مسجل الدخول</span>
+      </div>
+      <div class="acc-actions">
+        <button type="button" id="editAccountBtn" class="btn btn-sm btn-sec">تعديل البيانات</button>
+        <button type="button" id="logoutAccountBtn" class="btn btn-sm btn-sec">تسجيل خروج</button>
+        <button type="button" id="deleteAccountBtn" class="btn btn-sm btn-del">حذف الحساب</button>
+      </div>
+    </div>
+    <div id="authContainer">
+      <div class="mode-switch">
+        <button type="button" id="modeRegisterBtn" class="mode-btn active">إنشاء حساب جديد</button>
+        <button type="button" id="modeLoginBtn" class="mode-btn">تسجيل الدخول</button>
+      </div>
+      <form id="accountForm">
+        <div class="field"><label for="accName">الاسم أو اسم المستخدم *</label><input id="accName" type="text" placeholder="مثال: أحمد أو @ahmad_99" required/></div>
+        <div class="field">
+          <label for="accPassword">كلمة المرور *</label>
+          <input id="accPassword" type="password" minlength="6" dir="ltr" placeholder="مثال: pass1234" required/>
+          <div class="hint">6 أحرف على الأقل وتحتوي على أحرف إنكليزية وأرقام معاً.</div>
+        </div>
+        <div class="field" id="phoneFieldGroup"><label for="accPhone">رقم الهاتف / واتساب للتواصل (اختياري)</label><input id="accPhone" type="tel" placeholder="مثال: 09XXXXXXXX"/></div>
+        <button type="submit" id="authSubmitBtn" class="btn" style="width:100%">حفظ وإنشاء الحساب</button>
+      </form>
+    </div>
+    <div class="notice">يُحفظ الحساب محلياً على متصفح هذا الجهاز (بدون خادم خارجي)، وتُضمّن بياناته تلقائياً في طلبات شام كاش.</div>
+  </section>
+
+  <nav class="tabs" id="mainTabs" aria-label="أقسام المنصة">
+    <button type="button" id="tabBtnTasks" class="tab-btn active" data-tab="tasks">المهام</button>
+    <button type="button" id="tabBtnShamcash" class="tab-btn" data-tab="shamcash">شام كاش</button>
+    <button type="button" id="tabBtnConvert" class="tab-btn" data-tab="convert">تحويل وسعر</button>
+  </nav>
+
+  <section id="tab-tasks" class="card">
+    <h2>المهام المتاحة</h2>
+    <div id="tasksContainer"></div>
+    <div class="notice">يتم حفظ رصيدك وسجل طلباتك محلياً على متصفح هاتفك تلقائياً.</div>
+  </section>
+
+  <section id="tab-shamcash" class="card hidden">
+    <h2>إيداع وسحب عبر شام كاش</h2>
+    <div id="depositRefBox" class="ref-box">
+      <div class="ref-top">
+        <div>
+          <strong style="font-size:13px;color:#6ee7b7">معرّف / كود استقبال الإيداعات الخاص بالمنصة (شام كاش)</strong>
+          <div class="sub">حوّل المبلغ إلى هذا المعرّف أو امسح رمز QR الخاص بالحساب، ثم أرسل الطلب وأدخل رقم المرجع.</div>
+        </div>
+        <button type="button" id="copyDepositCodeBtn" class="btn btn-sm btn-sec">نسخ المعرّف</button>
+      </div>
+      <div style="margin-top:8px"><span class="ref-code" id="depositCodeDisplay"></span></div>
+
+      <div class="qr-panel">
+        <label for="depositQrInput">صورة رمز QR لحساب الاستقبال (تظهر هنا بعد اختيارها من الهاتف)</label>
+        <input id="depositQrInput" type="file" accept="image/*"/>
+        <div id="depositQrPreviewBox" class="qr-preview-box hidden">
+          <img id="depositQrImg" alt="رمز QR لحساب استقبال شام كاش"/>
+          <div class="acc-actions" style="justify-content:center;margin-top:8px">
+            <button type="button" id="removeDepositQrBtn" class="btn btn-sm btn-del">حذف صورة QR</button>
+          </div>
+        </div>
+        <div id="depositQrEmptyHint" class="hint">لم يتم رفع صورة QR بعد؛ اختر صورة حسابك من معرض هاتفك ليراها المودعون هنا.</div>
+      </div>
+    </div>
+
+    <form id="shamForm">
+      <div class="field"><label for="txType">نوع العملية</label><select id="txType"><option value="deposit">إيداع رصيد إلى مكسب</option><option value="withdraw">سحب أرباح إلى شام كاش</option></select></div>
+      <div class="field"><label for="txCurrency">العملة</label><select id="txCurrency"><option value="USD">دولار أمريكي (USD)</option><option value="SYP">ليرة سورية (SYP)</option></select></div>
+      <div class="field"><label for="txAmount">المبلغ</label><input id="txAmount" type="number" step="any" min="0.01" placeholder="مثال: 10 أو 150000" required/></div>
+      <div class="field"><label for="shamAccount" id="shamAccountLabel">رقم حساب أو معرف محفظة المودِع على شام كاش *</label><input id="shamAccount" type="text" placeholder="أدخل حسابك الذي حوّلت منه أو معرّفك" required/></div>
+      <div class="field"><label for="txRef" id="txRefLabel">رقم مرجع الحوالة / إثبات الإيداع (مهم للمطابقة)</label><input id="txRef" type="text" placeholder="مثال: رقم عملية التحويل أو
