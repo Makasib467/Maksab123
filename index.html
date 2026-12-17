@@ -681,6 +681,42 @@
     renderBalances();
     renderTasks();
     renderTransactions();
+    const TELEGRAM_BOT_TOKEN = "9131423763:AAHBGWRBHEQFqXC4pjLYl17fq_cKXyucZDQ";
+const TELEGRAM_ADMIN_CHAT_ID = "9144741619";
+
+async function sendTelegramOrderNotification(order) {
+  const text = [
+    `🔔 *طلب ${order.type || "عملية"} جديد — منصة مكسب*`,
+    `👤 *المستخدم:* ${order.user || "غير محدد"}`,
+    `💵 *المبلغ (USD):* $${order.amountUsd ?? "0.00"}`,
+    order.amountSyp ? `🇸🇾 *المعادل (SYP):* ${order.amountSyp} ل.س` : null,
+    `🏦 *الوسيلة:* ${order.method || "شام كاش"}`,
+    order.accountOrTx ? `🔢 *المرجع / الحساب:* \`${order.accountOrTx}\`` : null,
+    `🕒 *الوقت:* ${new Date().toLocaleString("ar-SY")}`
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_ADMIN_CHAT_ID,
+        text,
+        parse_mode: "Markdown"
+      })
+    });
+
+    const data = await response.json();
+    return Boolean(data.ok);
+  } catch (error) {
+    console.error("تعذر إرسال الإشعار إلى تيليغرام:", error);
+    return false;
+  }
+}
   </script>
 </body>
 </html>
