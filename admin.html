@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>إدارة مكسب | Maksab Admin</title>
+<style>
+:root{--bg:#f8fafc;--card:#ffffff;--card2:#f1f5f9;--text:#0f172a;--muted:#64748b;--accent:#ea580c;--accent-soft:rgba(234,88,12,.12);--ok:#16a34a;--ok-soft:rgba(22,163,74,.12);--warn:#d97706;--warn-soft:rgba(217,119,6,.14);--danger:#dc2626;--danger-soft:rgba(220,38,38,.12);--border:#e2e8f0;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding:16px 12px 60px}
+.wrap{max-width:720px;margin:0 auto}
+.top{background:linear-gradient(135deg,#0f172a,#334155);color:#fff;border-radius:20px;padding:18px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:19px;font-weight:900}
+.top .sub{font-size:12px;opacity:.85;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:15px;margin-bottom:12px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+.hidden{display:none!important}
+.grid-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:19px;font-weight:900;color:var(--accent)}
+.stat span{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:14px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--accent);background:#fff}
+.controls input{flex:1 1 200px}
+.controls select{flex:0 0 170px}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-del{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(220,38,38,.28)}
+.btn-sm{padding:8px 11px;font-size:12px;border-radius:10px}
+.user-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:12px}
+.user-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.user-name{font-size:16px;font-weight:900}
+.user-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.pill-warn{background:var(--warn-soft);color:var(--warn)}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:520px){.edit-grid{grid-template-columns:1fr}}
+label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:5px}
+.add-box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
+.quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap}
+.actions-row>*{flex:1 1 130px}
+.tx-box{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+.tx-item{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tx-item:last-child{margin-bottom:0}
+.badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.b-pend{background:var(--warn-soft);color:var(--warn)}
+.b-done{background:var(--ok-soft);color:var(--ok)}
+.b-rej{background:var(--danger-soft);color:var(--danger)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:99;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>لوحة إدارة مكسب</h1>
+      <div class="sub">إدارة يدوية لحسابات maksaa والرصيد و VIP والطلبات</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn btn-sec btn-sm" href="./" style="text-decoration:none">الواجهة</a>
+      <button type="button" id="lockBtn" class="btn btn-sec btn-sm hidden">قفل</button>
+    </div>
+  </div>
+
+  <!-- شاشة رمز الإدارة -->
+  <section id="gateBox" class="card">
+    <h2 style="margin:0 0 8px;font-size:16px">دخول المدير</h2>
+    <div class="sub" style="margin-bottom:12px">أدخل رمز الإدارة لعرض وتعديل الحسابات والطلبات.</div>
+    <form id="gateForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="رمز الإدارة" required style="flex:1 1 180px"/>
+      <button type="submit" class="btn">دخول</button>
+    </form>
+  </section>
+
+  <!-- لوحة الإدارة -->
+  <main id="panelBox" class="hidden">
+    <div class="grid-stats">
+      <div class="stat"><strong id="statUsers">0</strong><span>إجمالي الحسابات</span></div>
+      <div class="stat"><strong id="statPending">0</strong><span>طلبات معلقة</span></div>
+      <div class="stat"><strong id="statTotalBal">$0.00</strong><span>مجموع الأرصدة</span></div>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="ابحث بالاسم، الهاتف، أو المعرّف..."/>
+      <select id="filterSelect">
+        <option value="all">كل الحسابات</option>
+        <option value="pending">لديها طلبات معلقة</option>
+        <option value="vip">مفعّل VIP</option>
+      </select>
+      <button type="button" id="refreshBtn" class="btn btn-sec">تحديث</button>
+    </div>
+
+    <div id="usersContainer"></div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  onSnapshot,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+const ADMIN_PIN = "2026";
+const USERS_COLLECTION = "maksaa";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCMnas7bxEJNngxwIPIeQqAf7KzTEDAWh8",
+  authDomain: "maksab-eb265.firebaseapp.com",
+  projectId: "maksab-eb265",
+  storageBucket: "maksab-eb265.firebasestorage.app",
+  messagingSenderId: "8707976900",
+  appId: "1:8707976900:web:d6173d9561dbdeca8d2391",
+  measurementId: "G-YSQ37VR5R4"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let users = [];
+let unsub = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.style.display = "none", 2600);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function getPendingCount(u) {
+  const txs = Array.isArray(u.transactions) ? u.transactions : [];
+  return txs.filter(t => t.status === "قيد المراجعة").length;
+}
+
+function renderStats() {
+  const totalBal = users.reduce((s, u) => s + Number(u.balanceUsd ?? u.balance ?? 0), 0);
+  const pending = users.reduce((s, u) => s + getPendingCount(u), 0);
+  document.getElementById("statUsers").textContent = String(users.length);
+  document.getElementById("statPending").textContent = String(pending);
+  document.getElementById("statTotalBal").textContent = "$" + totalBal.toFixed(2);
+}
+
+async function addManualBalance(userId, amountToAdd) {
+  const u = users.find(x => x.id === userId);
+  if (!u) return;
+  const amt = Number(amountToAdd);
+  if (!Number.isFinite(amt) || amt <= 0) { toast("أدخل مبلغاً أكبر من صفر"); return; }
+
+  const currentBal = Number(u.balanceUsd ?? u.balance ?? 0);
+  const nextBal = Number((currentBal + amt).toFixed(2));
+  const txs = Array.isArray(u.transactions) ? [...u.transactions] : [];
+
+  txs.unshift({
+    id: "MAN-" + Date.now().toString().slice(-6),
+    type: "manual_deposit",
+    label: "إضافة رصيد يدوية",
+    amountText: `+$${amt.toFixed(2)}`,
+    amountValue: amt,
+    status: "مكتملة",
+    time: new Date().toLocaleString("ar-SY")
+  });
+
+  await setDoc(doc(db, USERS_COLLECTION, userId), {
+    balance: nextBal,
+    balanceUsd: nextBal,
+    transactions: txs.slice(0, 40),
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+
+  toast(`تمت إضافة $${amt.toFixed(2)} يدوياً`);
+}
+
+function renderUsers() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const mode = document.getElementById("filterSelect").value;
+  const box = document.getElementById("usersContainer");
+
+  const list = users.filter(u => {
+    const vip = u.vipLevel || u.vip || "VIP 0";
+    const pending = getPendingCount(u);
+    if (mode === "pending" && pending === 0) return false;
+    if (mode === "vip" && vip === "VIP 0") return false;
+    if (!q) return true;
+    const hay = `${u.id} ${u.name || ""} ${u.phone || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!list.length) {
+    box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">لا توجد حسابات مطابقة.</div>';
+    return;
+  }
+
+  box.innerHTML = "";
+  list.forEach(u => {
+    const vip = u.vipLevel || u.vip || "VIP 0";
+    const bal = Number(u.balanceUsd ?? u.balance ?? 0);
+    const txs = Array.isArray(u.transactions) ? u.transactions : [];
+    const pending = getPendingCount(u);
+    const doneTasks = Array.isArray(u.completedTasks) ? u.completedTasks.length : 0;
+
+    const card = document.createElement("article");
+    card.className = "user-card";
+    card.innerHTML = `
+      <div class="user-head">
+        <div>
+          <div class="user-name">${esc(u.name || "بدون اسم")}</div>
+          <div class="user-meta">المعرّف: ${esc(u.id)} • الهاتف: ${esc(u.phone || "غير محدد")} • مهام اليوم: ${doneTasks}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill">${esc(vip)}</span>
+          ${pending ? `<span class="pill pill-warn">${pending} معلق</span>` : ""}
+        </div>
+      </div>
+
+      <div class="edit-grid">
+        <div>
+          <label>الرصيد الحالي ($)</label>
+          <input type="number" step="0.01" min="0" value="${bal.toFixed(2)}" data-bal="${esc(u.id)}"/>
+        </div>
+        <div>
+          <label>مستوى VIP</label>
+          <select data-vip="${esc(u.id)}">
+            ${["VIP 0","VIP 1","VIP 2","VIP 3"].map(lv => `<option value="${lv}" ${vip===lv?"selected":""}>${lv}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="add-box">
+        <label>إضافة رصيد يدوية (+$)</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" step="0.01" min="0.01" placeholder="مثال: 10" data-add-input="${esc(u.id)}"/>
+          <button type="button" class="btn btn-ok btn-sm" data-add-btn="${esc(u.id)}" style="white-space:nowrap">إضافة</button>
+        </div>
+        <div class="quick-row">
+          <button type="button" class="btn btn-sec btn-sm" data-quick="${esc(u.id)}" data-amt="5">+$5</button>
+          <button type="button" class="btn btn-sec btn-sm" data-quick="${esc(u.id)}" data-amt="10">+$10</button>
+          <button type="button" class="btn btn-sec btn-sm" data-quick="${esc(u.id)}" data-amt="25">+$25</button>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-sm" data-save="${esc(u.id)}">حفظ الرصيد و VIP</button>
+        <button type="button" class="btn btn-sec btn-sm" data-reset="${esc(u.id)}">تصفير مهام اليوم</button>
+        <button type="button" class="btn btn-del btn-sm" data-del="${esc(u.id)}">حذف الحساب</button>
+      </div>
+
+      ${txs.length ? `
+        <div class="tx-box">
+          <div style="font-size:12px;font-weight:800;margin-bottom:8px">العمليات (${txs.length})</div>
+          ${txs.slice(0, 8).map((tx, i) => {
+            const st = tx.status || "قيد المراجعة";
+            const cls = st === "مكتملة" ? "b-done" : st === "مرفوضة" ? "b-rej" : "b-pend";
+            return `
+              <div class="tx-item">
+                <div>
+                  <div style="font-size:13px;font-weight:800">${esc(tx.label || tx.type || "عملية")}</div>
+                  <div style="font-size:11px;color:var(--muted)">${esc(tx.amountText || "")} • ${esc(tx.time || "")}</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                  <span class="badge ${cls}">${esc(st)}</span>
+                  ${st === "قيد المراجعة" ? `
+                    <button type="button" class="btn btn-ok btn-sm" data-tx-act="approve" data-uid="${esc(u.id)}" data-idx="${i}">اعتماد (بدون رصيد)</button>
+                    <button type="button" class="btn btn-del btn-sm" data-tx-act="reject" data-uid="${esc(u.id)}" data-idx="${i}">رفض</button>
+                  ` : ""}
+                </div>
+              </div>`;
+          }).join("")}
+        </div>` : ""}
+    `;
+    box.appendChild(card);
+  });
+
+  box.querySelectorAll("[data-add-btn]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-add-btn");
+      const inp = box.querySelector(`[data-add-input="${CSS.escape(id)}"]`);
+      await addManualBalance(id, inp.value);
+      inp.value = "";
+    });
+  });
+
+  box.querySelectorAll("[data-quick]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-quick");
+      const amt = Number(btn.getAttribute("data-amt"));
+      await addManualBalance(id, amt);
+    });
+  });
+
+  box.querySelectorAll("[data-save]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-save");
+      const balVal = parseFloat(box.querySelector(`[data-bal="${CSS.escape(id)}"]`).value);
+      const vipVal = box.querySelector(`[data-vip="${CSS.escape(id)}"]`).value;
+      if (Number.isNaN(balVal) || balVal < 0) { toast("رصيد غير صالح"); return; }
+      await setDoc(doc(db, USERS_COLLECTION, id), {
+        balance: Number(balVal.toFixed(2)),
+        balanceUsd: Number(balVal.toFixed(2)),
+        vip: vipVal,
+        vipLevel: vipVal,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("تم حفظ التعديلات");
+    });
+  });
+
+  box.querySelectorAll("[data-reset]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-reset");
+      await setDoc(doc(db, USERS_COLLECTION, id), {
+        completedTasks: [],
+        lastTaskDate: new Date().toISOString().slice(0, 10),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("تم تصفير مهام اليوم");
+    });
+  });
+
+  box.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-del");
+      if (!confirm(`حذف الحساب ${id} نهائياً؟`)) return;
+      await deleteDoc(doc(db, USERS_COLLECTION, id));
+      toast("تم حذف الحساب");
+    });
+  });
+
+  box.querySelectorAll("[data-tx-act]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const act = btn.getAttribute("data-tx-act");
+      const id = btn.getAttribute("data-uid");
+      const idx = Number(btn.getAttribute("data-idx"));
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      const txs = Array.isArray(u.transactions) ? [...u.transactions] : [];
+      const tx = txs[idx];
+      if (!tx) return;
+
+      tx.status = act === "approve" ? "مكتملة" : "مرفوضة";
+      const pendingCount = txs.filter(t => t.status === "قيد المراجعة").length;
+
+      await setDoc(doc(db, USERS_COLLECTION, id), {
+        transactions: txs,
+        pendingCount,
+        status: pendingCount > 0 ? "pending_review" : "active",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      toast(act === "approve" ? "تم اعتماد الطلب بدون تعديل الرصيد" : "تم رفض الطلب");
+    });
+  });
+}
+
+function startWatch() {
+  if (unsub) unsub();
+  unsub = onSnapshot(collection(db, USERS_COLLECTION), snap => {
+    users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderStats();
+    renderUsers();
+  }, err => {
+    console.error(err);
+    toast("تعذر قراءة maksaa من Firestore");
+  });
+}
+
+document.getElementById("gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) {
+    toast("رمز الإدارة غير صحيح");
+    return;
+  }
+  sessionStorage.setItem("maksab_admin_ok", "1");
+  document.getElementById("gateBox").classList.add("hidden");
+  document.getElementById("panelBox").classList.remove("hidden");
+  document.getElementById("lockBtn").classList.remove("hidden");
+  startWatch();
+});
+
+document.getElementById("lockBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("maksab_admin_ok");
+  if (unsub) { unsub(); unsub = null; }
+  location.reload();
+});
+
+document.getElementById("searchInput").addEventListener("input", renderUsers);
+document.getElementById("filterSelect").addEventListener("change", renderUsers);
+document.getElementById("refreshBtn").addEventListener("click", () => { startWatch(); toast("تم التحديث"); });
+
+if (sessionStorage.getItem("maksab_admin_ok") === "1") {
+  document.getElementById("gateBox").classList.add("hidden");
+  document.getElementById("panelBox").classList.remove("hidden");
+  document.getElementById("lockBtn").classList.remove("hidden");
+  startWatch();
+}
+</script>
+</body>
+</html>
