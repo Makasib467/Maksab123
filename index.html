@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكسب | MAKSAB - المهام والتصنيفات</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #ea580c;
+      --accent: #e11d48;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 76px;
+    }
+
+    /* الشريط العلوي والبحث */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+    }
+
+    .topbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-badge {
+      background: var(--brand);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .balance-pill {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      background: #fff;
+      border-color: var(--brand);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    /* شريط ولوحة التعديل المباشر للمدير */
+    .admin-bar {
+      display: none;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 12px;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .admin-bar.show {
+      display: flex;
+    }
+
+    .admin-bar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inline-form {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 12px;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .inline-form.show {
+      display: flex;
+    }
+
+    .inline-form input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .inline-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .inline-form-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* التخطيط الرئيسي: قائمة جانبية + شبكة عمودين */
+    .workspace {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      min-height: calc(100vh - 118px);
+    }
+
+    .sidebar {
+      background: #f1f5f9;
+      border-left: 1px solid var(--line);
+      padding: 6px 0;
+    }
+
+    .cat-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 13px 8px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      position: relative;
+      line-height: 1.35;
+    }
+
+    .cat-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .cat-btn.active::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent);
+    }
+
+    .content {
+      padding: 10px;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .section-bar strong {
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    /* شبكة البطاقات عمودين */
+    .mall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mall-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .mall-card img {
+      width: 100%;
+      height: 138px;
+      object-fit: cover;
+      background: #e2e8f0;
+      display: block;
+    }
+
+    .mall-card-body {
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .mall-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 35px;
+    }
+
+    .mall-price {
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .mall-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .admin-card-tools {
+      display: flex;
+      gap: 6px;
+      padding: 0 9px 9px;
+    }
+
+    .btn {
+      flex: 1;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .btn.sm {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+    }
+
+    .btn.dark {
+      background: #0f172a;
+    }
+
+    .btn.slate {
+      background: #475569;
+    }
+
+    .btn.danger {
+      background: #dc2626;
+    }
+
+    .btn.done {
+      background: var(--ok-bg);
+      color: var(--ok);
+      cursor: default;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0;
+    }
+
+    .nav-item {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-head">
+      <div class="brand" id="brandLogo" title="اضغط 5 مرات لفتح تعديل المهام">
+        <span class="brand-badge">م</span>
+        <span>مكسب | MAKSAB</span>
+      </div>
+      <div class="balance-pill" id="balanceDisplay">0 ل.س</div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="يرجى إدخال اسم المهمة أو المنتج" autocomplete="off" />
+    </div>
+  </header>
+
+  <div class="admin-bar" id="adminBar">
+    <strong style="font-size: 13px;">وضع تعديل المهام المباشر (محلي + مزامنة)</strong>
+    <div class="admin-bar-actions">
+      <button type="button" id="toggleTaskFormBtn" class="btn sm">+ مهمة جديدة</button>
+      <button type="button" id="exportTasksBtn" class="btn sm slate">نسخ JSON</button>
+      <button type="button" id="exitAdminBtn" class="btn sm danger">خروج</button>
+    </div>
+  </div>
+
+  <form class="inline-form" id="inlineTaskForm">
+    <input type="hidden" id="editTaskId" />
+    <input id="taskTitleInput" placeholder="عنوان المهمة" required />
+    <div class="inline-form-grid">
+      <input id="taskCatInput" placeholder="التصنيف (مثال: حقائب)" required />
+      <input id="taskRewardInput" type="number" min="0" step="500" placeholder="المكافأة (ل.س)" required />
+    </div>
+    <input id="taskImgInput" placeholder="رابط الصورة (https://...)" />
+    <input id="taskUrlInput" placeholder="رابط المهمة (https://...)" required />
+    <div class="inline-form-btns">
+      <button type="submit" class="btn">حفظ المهمة</button>
+      <button type="button" id="cancelTaskFormBtn" class="btn slate">إلغاء</button>
+    </div>
+  </form>
+
+  <main class="workspace">
+    <aside class="sidebar" id="categoryList"></aside>
+    <section class="content">
+      <div class="section-bar">
+        <strong id="activeCatTitle">الكل</strong>
+        <span id="tasksCount">0 مهمة</span>
+      </div>
+      <div class="mall-grid" id="tasksGrid"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-cat="الكل"><span>🏠</span><span>الرئيسية</span></button>
+    <button class="nav-item" data-cat="السلع المنزلية"><span>☰</span><span>التصنيفات</span></button>
+    <button class="nav-item" id="completedFilterBtn"><span>📋</span><span>المنجزة</span></button>
+    <button class="nav-item" id="walletBtn"><span>👤</span><span>حسابي</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDocs, setDoc, query, where, runTransaction, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "maksab-eb265.firebaseapp.com",
+      projectId: "maksab-eb265",
+      storageBucket: "maksab-eb265.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const USERS_COLLECTION = "maksaa";
+    const TASKS_COLLECTION = "tasks";
+    const CUSTOM_TASKS_KEY = "maksab_custom_tasks_syp";
+    const DONE_TASKS_KEY = "maksab_done_tasks";
+    const BALANCE_KEY = "maksab_balance_syp";
+    const ADMIN_PIN = "2026";
+
+    const CATEGORIES = [
+      "الكل",
+      "السلع المنزلية",
+      "أثاث",
+      "مستحضرات التجميل",
+      "حقائب",
+      "عطور",
+      "إلكترونيات"
+    ];
+
+    const FALLBACK_TASKS = [
+      {
+        id: "demo-1",
+        title: "زيارة وعرض حقيبة جلدية فاخرة",
+        category: "حقائب",
+        rewardSyp: 15000,
+        imageUrl: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80",
+        url: "https://example.com/task-bag",
+        active: true
+      },
+      {
+        id: "demo-2",
+        title: "مراجعة منتج منزلي ومشاركة الرابط",
+        category: "السلع المنزلية",
+        rewardSyp: 12000,
+        imageUrl: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=600&q=80",
+        url: "https://example.com/task-home",
+        active: true
+      },
+      {
+        id: "demo-3",
+        title: "تقييم عطر جديد ضمن المهام اليومية",
+        category: "عطور",
+        rewardSyp: 20000,
+        imageUrl: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80",
+        url: "https://example.com/task-perfume",
+        active: true
+      },
+      {
+        id: "demo-4",
+        title: "تفقد قطعة أثاث وإبداء الرأي",
+        category: "أثاث",
+        rewardSyp: 25000,
+        imageUrl: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
+        url: "https://example.com/task-furniture",
+        active: true
+      }
+    ];
+
+    const state = {
+      categories: CATEGORIES,
+      activeCategory: "الكل",
+      search: "",
+      onlyCompleted: false,
+      isAdmin: false,
+      tasks: [],
+      completedIds: new Set(JSON.parse(localStorage.getItem(DONE_TASKS_KEY) || "[]")),
+      balanceSyp: Number(localStorage.getItem(BALANCE_KEY) || 0),
+      userId: localStorage.getItem("maksab_uid") || ""
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch {
+      db = null;
+    }
+
+    const els = {
+      brandLogo: document.getElementById("brandLogo"),
+      categoryList: document.getElementById("categoryList"),
+      tasksGrid: document.getElementById("tasksGrid"),
+      activeCatTitle: document.getElementById("activeCatTitle"),
+      tasksCount: document.getElementById("tasksCount"),
+      searchInput: document.getElementById("searchInput"),
+      balanceDisplay: document.getElementById("balanceDisplay"),
+      adminBar: document.getElementById("adminBar"),
+      inlineTaskForm: document.getElementById("inlineTaskForm"),
+      toggleTaskFormBtn: document.getElementById("toggleTaskFormBtn"),
+      cancelTaskFormBtn: document.getElementById("cancelTaskFormBtn"),
+      exportTasksBtn: document.getElementById("exportTasksBtn"),
+      exitAdminBtn: document.getElementById("exitAdminBtn"),
+      editTaskId: document.getElementById("editTaskId"),
+      taskTitleInput: document.getElementById("taskTitleInput"),
+      taskCatInput: document.getElementById("taskCatInput"),
+      taskRewardInput: document.getElementById("taskRewardInput"),
+      taskImgInput: document.getElementById("taskImgInput"),
+      taskUrlInput: document.getElementById("taskUrlInput"),
+      toast: document.getElementById("toast")
+    };
+
+    function formatSyp(val) {
+      return `${Math.round(Number(val || 0)).toLocaleString("ar-SY")} ل.س`;
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function isSafeUrl(url) {
+      return /^https?:\/\//i.test(String(url || "").trim());
+    }
+
+    function persistLocalTasks() {
+      localStorage.setItem(CUSTOM_TASKS_KEY, JSON.stringify(state.tasks));
+    }
+
+    function syncCategories() {
+      const dynamicCats = [...new Set(state.tasks.map((t) => t.category).filter(Boolean))];
+      state.categories = ["الكل", ...dynamicCats.filter((c) => c !== "الكل")];
+      renderCategories();
+    }
+
+    function renderBalance() {
+      els.balanceDisplay.textContent = formatSyp(state.balanceSyp);
+    }
+
+    function renderCategories() {
+      els.categoryList.innerHTML = state.categories.map((cat) => `
+        <button type="button" class="cat-btn ${!state.onlyCompleted && state.activeCategory === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      els.categoryList.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.onlyCompleted = false;
+          state.activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderTasks();
+        });
+      });
+    }
+
+    function getFilteredTasks() {
+      const q = state.search.trim().toLowerCase();
+      return state.tasks.filter((task) => {
+        if (task.active === false) return false;
+        const matchCat = state.activeCategory === "الكل" || task.category === state.activeCategory;
+        const matchDone = !state.onlyCompleted || state.completedIds.has(task.id);
+        const matchText = !q ||
+          String(task.title || "").toLowerCase().includes(q) ||
+          String(task.category || "").toLowerCase().includes(q);
+        return matchCat && matchDone && matchText;
+      });
+    }
+
+    function decorateCardsForAdmin() {
+      document.querySelectorAll("#tasksGrid .mall-card").forEach((card) => {
+        const oldTools = card.querySelector(".admin-card-tools");
+        if (oldTools) oldTools.remove();
+        if (!state.isAdmin) return;
+
+        const btn = card.querySelector("button[data-task-id]");
+        if (!btn) return;
+        const taskId = btn.dataset.taskId;
+
+        const tools = document.createElement("div");
+        tools.className = "admin-card-tools";
+        tools.innerHTML = `
+          <button type="button" class="btn dark" data-edit="${escapeHtml(taskId)}">تعديل</button>
+          <button type="button" class="btn danger" data-del="${escapeHtml(taskId)}">حذف</button>
+        `;
+        card.appendChild(tools);
+
+        tools.querySelector("[data-edit]").addEventListener("click", () => {
+          const t = state.tasks.find((x) => x.id === taskId);
+          if (!t) return;
+          els.editTaskId.value = t.id;
+          els.taskTitleInput.value = t.title || "";
+          els.taskCatInput.value = t.category || "الكل";
+          els.taskRewardInput.value = t.rewardSyp || 0;
+          els.taskImgInput.value = t.imageUrl || "";
+          els.taskUrlInput.value = t.url || "";
+          els.inlineTaskForm.classList.add("show");
+        });
+
+        tools.querySelector("[data-del]").addEventListener("click", () => {
+          state.tasks = state.tasks.filter((x) => x.id !== taskId);
+          persistLocalTasks();
+          syncCategories();
+          renderTasks();
+          showToast("تم حذف المهمة");
+        });
+      });
+    }
+
+    function renderTasks() {
+      const list = getFilteredTasks();
+      els.activeCatTitle.textContent = state.onlyCompleted ? "المهام المنجزة" : state.activeCategory;
+      els.tasksCount.textContent = `${list.length} مهمة`;
+
+      if (!list.length) {
+        els.tasksGrid.innerHTML = `<div class="empty-state">لا توجد مهام مطابقة للتصفية الحالية.</div>`;
+        return;
+      }
+
+      els.tasksGrid.innerHTML = list.map((task) => {
+        const isDone = state.completedIds.has(task.id);
+        const reward = Number(task.rewardSyp || 0);
+        return `
+          <article class="mall-card">
+            <img src="${escapeHtml(task.imageUrl || "")}" alt="${escapeHtml(task.title || "")}" loading="lazy" />
+            <div class="mall-card-body">
+              <div class="mall-title">${escapeHtml(task.title || "مهمة")}</div>
+              <div class="mall-price">${formatSyp(reward)}</div>
+              <div class="mall-actions">
+                <button
+                  type="button"
+                  class="btn ${isDone ? "done" : ""}"
+                  data-task-id="${escapeHtml(task.id)}"
+                  ${isDone ? "disabled" : ""}
+                >
+                  ${isDone ? "تم التنفيذ ✓" : "فتح وتنفيذ"}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      els.tasksGrid.querySelectorAll("button[data-task-id]").forEach((btn) => {
+        btn.addEventListener("click", () => handleTaskClick(btn.dataset.taskId));
+      });
+
+      decorateCardsForAdmin();
+    }
+
+    async function handleTaskClick(taskId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task || state.completedIds.has(taskId)) return;
+
+      if (isSafeUrl(task.url)) {
+        window.open(task.url, "_blank", "noopener,noreferrer");
+      }
+
+      const reward = Math.max(0, Number(task.rewardSyp || 0));
+
+      if (db && state.userId) {
+        try {
+          const userRef = doc(db, USERS_COLLECTION, state.userId);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(userRef);
+            if (!snap.exists()) throw new Error("المستخدم غير موجود");
+            const data = snap.data();
+            const done = Array.isArray(data.completedTasks) ? data.completedTasks : [];
+            if (done.includes(taskId)) return;
+
+            const currentBal = Number(data.balanceSyp ?? 0);
+            const nextBal = Math.round(currentBal + reward);
+            const txs = Array.isArray(data.transactions) ? data.transactions : [];
+            const entry = {
+              id: "TSK-" + Date.now().toString().slice(-6),
+              type: "task",
+              taskId,
+              label: task.title || "إتمام مهمة",
+              amountSyp: reward,
+              amountText: `+${formatSyp(reward)}`,
+              status: "مكتملة",
+              time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })
+            };
+
+            tx.set(userRef, {
+              balanceSyp: nextBal,
+              completedTasks: [...done, taskId],
+              transactions: [entry, ...txs].slice(0, 60),
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            state.balanceSyp = nextBal;
+          });
+        } catch (err) {
+          showToast(err?.message || "تعذر تسجيل المهمة في الخادم");
+          return;
+        }
+      } else {
+        state.balanceSyp += reward;
+        localStorage.setItem(BALANCE_KEY, String(state.balanceSyp));
+      }
+
+      state.completedIds.add(taskId);
+      localStorage.setItem(DONE_TASKS_KEY, JSON.stringify([...state.completedIds]));
+      renderBalance();
+      renderTasks();
+      showToast(`تمت إضافة ${formatSyp(reward)} إلى رصيدك`);
+    }
+
+    async function loadTasks() {
+      const saved = localStorage.getItem(CUSTOM_TASKS_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) {
+            state.tasks = parsed;
+            syncCategories();
+            return;
+          }
+        } catch {}
+      }
+
+      if (!db) {
+        state.tasks = FALLBACK_TASKS;
+        syncCategories();
+        return;
+      }
+
+      try {
+        const q = query(collection(db, TASKS_COLLECTION), where("active", "==", true));
+        const snap = await getDocs(q);
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.tasks = items.length ? items : FALLBACK_TASKS;
+      } catch {
+        state.tasks = FALLBACK_TASKS;
+      }
+      syncCategories();
+    }
+
+    function setAdminMode(active) {
+      state.isAdmin = active;
+      els.adminBar.classList.toggle("show", active);
+      if (!active) els.inlineTaskForm.classList.remove("show");
+      decorateCardsForAdmin();
+    }
+
+    let tapCount = 0;
+    let tapTimer = null;
+    els.brandLogo.addEventListener("click", () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const pin = prompt("أدخل رمز تعديل المهام:");
+        if (pin === ADMIN_PIN) {
+          setAdminMode(true);
+          showToast("تم تفعيل وضع التعديل المباشر");
+        } else if (pin !== null) {
+          showToast("الرمز غير صحيح");
+        }
+      }
+    });
+
+    els.toggleTaskFormBtn.addEventListener("click", () => {
+      els.editTaskId.value = "";
+      els.inlineTaskForm.reset();
+      els.inlineTaskForm.classList.toggle("show");
+    });
+
+    els.cancelTaskFormBtn.addEventListener("click", () => {
+      els.inlineTaskForm.classList.remove("show");
+    });
+
+    els.exitAdminBtn.addEventListener("click", () => setAdminMode(false));
+
+    els.exportTasksBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(state.tasks, null, 2));
+        showToast("تم نسخ JSON للمهام");
+      } catch {
+        showToast("تعذر النسخ التلقائي");
+      }
+    });
+
+    els.inlineTaskForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = els.taskUrlInput.value.trim();
+      if (!isSafeUrl(url)) {
+        showToast("الرابط يجب أن يبدأ بـ https:// أو http://");
+        return;
+      }
+
+      const existingId = els.editTaskId.value.trim();
+      const id = existingId || ("task-" + Date.now().toString().slice(-6));
+      const taskObj = {
+        id,
+        title: els.taskTitleInput.value.trim(),
+        category: els.taskCatInput.value.trim() || "الكل",
+        rewardSyp: Math.max(0, Number(els.taskRewardInput.value || 0)),
+        imageUrl: els.taskImgInput.value.trim(),
+        url,
+        active: true,
+        updatedAt: new Date().toISOString()
+      };
+
+      const idx = state.tasks.findIndex((t) => t.id === id);
+      if (idx >= 0) state.tasks[idx] = taskObj;
+      else state.tasks.unshift(taskObj);
+
+      persistLocalTasks();
+      syncCategories();
+      renderTasks();
+      els.inlineTaskForm.classList.remove("show");
+      showToast("تم حفظ المهمة محلياً");
+
+      if (db) {
+        try {
+          await setDoc(doc(collection(db, TASKS_COLLECTION), id), {
+            ...taskObj,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch {
+          // يظل الحفظ المحلي مفعلاً إذا كانت قواعد Firestore مقيدة
+        }
+      }
+    });
+
+    els.searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderTasks();
+    });
+
+    document.getElementById("completedFilterBtn").addEventListener("click", () => {
+      state.onlyCompleted = true;
+      renderCategories();
+      renderTasks();
+    });
+
+    document.getElementById("walletBtn").addEventListener("click", () => {
+      showToast(`رصيدك الحالي: ${formatSyp(state.balanceSyp)}`);
+    });
+
+    document.querySelectorAll(".bottom-nav .nav-item[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.onlyCompleted = false;
+        state.activeCategory = btn.dataset.cat;
+        renderCategories();
+        renderTasks();
+      });
+    });
+
+    renderBalance();
+    renderCategories();
+    await loadTasks();
+    renderTasks();
+  </script>
+</body>
+</html>
