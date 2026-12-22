@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة مكسب | v4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #ea580c;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .diag-bar {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .diag-bar.ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .diag-bar.err {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat,
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sec {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ok {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .user-card,
+    .tx-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badges-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--card2);
+    }
+
+    .badge-ok {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .badge-new {
+      background: #ffedd5;
+      color: var(--accent);
+      border: 1px solid #fdba74;
+    }
+
+    .badge-pend {
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .vip-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .lock-box {
+      max-width: 400px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      display: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 560px) {
+      .toolbar,
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-box">
+    <h2 style="margin-top:0;color:var(--accent)">قفل لوحة الإدارة</h2>
+    <div class="sub" style="margin-bottom:12px">أدخل رمز الإدارة لإدارة أرصدة v4 وطلبات شام كاش</div>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="رمز الإدارة" style="margin-bottom:10px" />
+    <button id="unlockBtn" class="btn" style="width:100%">دخول</button>
+  </div>
+
+  <div id="adminApp" class="wrap hidden">
+    <header class="hero">
+      <div>
+        <div style="font-size:18px;font-weight:900">لوحة إدارة مكسب (v4)</div>
+        <div class="sub" style="color:#cbd5e1">مراقبة مباشرة على Firestore • makasib123-c873a</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <a class="btn btn-sec" href="./index.html">الواجهة</a>
+        <button id="refreshBtn" class="btn btn-sec" type="button">إعادة ربط</button>
+        <button id="lockBtn" class="btn btn-del" type="button">قفل</button>
+      </div>
+    </header>
+
+    <div id="diagBar" class="diag-bar">جاري الاتصال بقاعدة البيانات...</div>
+
+    <section class="stats">
+      <div class="stat">
+        <div id="totalUsersStat" class="stat-val">0</div>
+        <div class="sub">إجمالي الحسابات</div>
+      </div>
+      <div class="stat">
+        <div id="pendingTxStat" class="stat-val">0</div>
+        <div class="sub">طلبات معلقة</div>
+      </div>
+      <div class="stat">
+        <div id="totalBalStat" class="stat-val">0 ل.س</div>
+        <div class="sub">مجموع الأرصدة (v4)</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button id="tabUsersBtn" class="tab-btn active" type="button">الحسابات والأرصدة</button>
+      <button id="tabTxBtn" class="tab-btn" type="button">طلبات شام كاش</button>
+    </div>
+
+    <section id="usersSection">
+      <div class="toolbar">
+        <input id="searchUserInput" type="search" placeholder="ابحث بالاسم أو الهاتف..." />
+        <select id="vipFilterSelect">
+          <option value="all">كل الحسابات (الأحدث أولاً)</option>
+          <option value="new">الجدد (آخر 24 ساعة)</option>
+          <option value="vip">VIP مفتوح (250+)</option>
+          <option value="free">بدون VIP</option>
+        </select>
+        <button id="clearSearchBtn" class="btn btn-sec" type="button">مسح</button>
+      </div>
+      <div id="usersList"></div>
+    </section>
+
+    <section id="txSection" class="hidden">
+      <div id="txList"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    const ADMIN_PIN = "2026";
+    const SESSION_KEY = "maksab_admin_unlocked_v4";
+    const NEW_USER_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUrCbRKsx-Nbkp8p-BASPbt3JbW8R0ZZM",
+      authDomain: "makasib123-c873a.firebaseapp.com",
+      projectId: "makasib123-c873a",
+      storageBucket: "makasib123-c873a.firebasestorage.app",
+      messagingSenderId: "226597504974",
+      appId: "1:226597504974:web:1def959be02798ba620d9f",
+      measurementId: "G-96V6K008W9"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    let usersCache = [];
+    let txCache = [];
+    let unsubUsers = null;
+    let unsubTx = null;
+    let usersReady = false;
+    let txReady = false;
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v) => `${Number(v || 0).toLocaleString("ar-SY", { maximumFractionDigits: 2 })} ل.س`;
+
+    function setDiag(msg, type = "") {
+      const el = $("diagBar");
+      el.textContent = msg;
+      el.className = "diag-bar" + (type ? " " + type : "");
+    }
+
+    function parseFirestoreDate(val) {
+      if (!val) return null;
+      if (typeof val.toDate === "function") return val.toDate();
+      if (typeof val.seconds === "number") return new Date(val.seconds * 1000);
+      const d = new Date(val);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function getUserRegistrationMeta(u) {
+      const created = parseFirestoreDate(u.createdAt);
+      if (created) return { date: created, source: "createdAt" };
+      const updated = parseFirestoreDate(u.updatedAt);
+      if (updated) return { date: updated, source: "updatedAt" };
+      const lastLogin = parseFirestoreDate(u.lastLoginAt);
+      if (lastLogin) return { date: lastLogin, source: "lastLoginAt" };
+      return { date: null, source: "none" };
+    }
+
+    function formatRegistrationDate(meta) {
+      if (!meta.date) return "غير مسجل";
+      const formatted = meta.date.toLocaleString("ar-SY", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      return meta.source === "createdAt" ? formatted : `${formatted} (آخر تحديث)`;
+    }
+
+    function isNewUser(meta) {
+      if (!meta.date) return false;
+      return Date.now() - meta.date.getTime() <= NEW_USER_WINDOW_MS;
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        el.style.display = "none";
+      }, 2800);
+    }
+
+    function stopListeners() {
+      if (unsubUsers) {
+        unsubUsers();
+        unsubUsers = null;
+      }
+      if (unsubTx) {
+        unsubTx();
+        unsubTx = null;
+      }
+    }
+
+    function setUnlocked(ok) {
+      sessionStorage.setItem(SESSION_KEY, ok ? "1" : "0");
+      $("lockScreen").classList.toggle("hidden", ok);
+      $("adminApp").classList.toggle("hidden", !ok);
+      if (ok) startLiveListeners();
+      else stopListeners();
+    }
+
+    function renderStats() {
+      $("totalUsersStat").textContent = String(usersCache.length);
+      const pendingCount = txCache.filter((t) => t.status === "pending").length;
+      $("pendingTxStat").textContent = String(pendingCount);
+      const sumBal = usersCache.reduce((acc, u) => acc + Number(u.balanceSyp || 0), 0);
+      $("totalBalStat").textContent = fmt(sumBal);
+    }
+
+    function renderUsers() {
+      const q = $("searchUserInput").value.trim().toLowerCase();
+      const filter = $("vipFilterSelect").value;
+
+      const sorted = [...usersCache].sort((a, b) => {
+        const da = getUserRegistrationMeta(a).date?.getTime() || 0;
+        const dbTime = getUserRegistrationMeta(b).date?.getTime() || 0;
+        return dbTime - da;
+      });
+
+      const list = sorted.filter((u) => {
+        const name = String(u.name || "").toLowerCase();
+        const phone = String(u.phone || "").toLowerCase();
+        const matchQ = !q || name.includes(q) || phone.includes(q) || u.id.toLowerCase().includes(q);
+        const dep = Number(u.totalDepositedSyp || 0);
+        const meta = getUserRegistrationMeta(u);
+        const fresh = isNewUser(meta);
+
+        const matchFilter =
+          filter === "all" ||
+          (filter === "new" && fresh) ||
+          (filter === "vip" && dep >= 250) ||
+          (filter === "free" && dep < 250);
+        return matchQ && matchFilter;
+      });
+
+      $("usersList").innerHTML = list.length
+        ? list
+            .map((u) => {
+              const dep = Number(u.totalDepositedSyp || 0);
+              const bal = Number(u.balanceSyp || 0);
+              const vipActive = dep >= 250;
+              const regMeta = getUserRegistrationMeta(u);
+              const fresh = isNewUser(regMeta);
+              return `
+                <article class="user-card" data-uid="${u.id}">
+                  <div class="row-top">
+                    <div>
+                      <strong>${u.name || u.id}</strong>
+                      <div class="sub">الهاتف: ${u.phone || "غير محدد"} • المهام المكتملة: ${(u.completedTasks || []).length}</div>
+                      <div class="sub">تاريخ التسجيل: <strong>${formatRegistrationDate(regMeta)}</strong></div>
+                    </div>
+                    <div class="badges-group">
+                      ${fresh ? `<span class="badge badge-new">جديد</span>` : ""}
+                      <span class="badge ${vipActive ? "badge-ok" : ""}">${vipActive ? "VIP مفتوح" : "عادي"}</span>
+                    </div>
+                  </div>
+                  <div class="sub">الرصيد الحالي: <strong>${fmt(bal)}</strong> • إجمالي الشحن المعتمد: <strong>${fmt(dep)}</strong></div>
+
+                  <div class="controls">
+                    <input type="number" step="0.5" min="0" placeholder="مبلغ (v4)" class="amt-input" />
+                    <input type="text" placeholder="سبب التعديل (اختياري)" class="note-input" />
+                    <button type="button" class="btn btn-ok add-btn">+ إضافة</button>
+                    <button type="button" class="btn btn-del sub-btn">- خصم</button>
+                  </div>
+
+                  <div class="vip-row">
+                    <input type="number" step="0.5" min="0" value="${dep}" class="dep-input" placeholder="إجمالي الشحن المعتمد (250 لفتح VIP)" />
+                    <button type="button" class="btn btn-sec save-dep-btn">حفظ VIP / الشحن</button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")
+        : `<div class="card sub">لا توجد حسابات مطابقة أو المجموعة فارغة.</div>`;
+
+      $("usersList").querySelectorAll(".user-card").forEach((card) => {
+        const uid = card.dataset.uid;
+        const user = usersCache.find((x) => x.id === uid);
+        if (!user) return;
+
+        const mutateBalance = async (sign) => {
+          const amt = Number(card.querySelector(".amt-input").value || 0);
+          const note =
+            card.querySelector(".note-input").value.trim() ||
+            (sign > 0 ? "إضافة رصيد من الإدارة" : "خصم رصيد من الإدارة");
+          if (!amt || amt <= 0) return toast("أدخل مبلغاً أكبر من صفر");
+
+          const currentBal = Number(user.balanceSyp || 0);
+          const nextBal =
+            sign > 0
+              ? Number((currentBal + amt).toFixed(2))
+              : Math.max(0, Number((currentBal - amt).toFixed(2)));
+          const txs = Array.isArray(user.transactions) ? [...user.transactions] : [];
+          txs.unshift({
+            id: "ADM-" + Date.now().toString().slice(-6),
+            label: note,
+            amountText: (sign > 0 ? "+" : "-") + fmt(amt),
+            status: "مكتملة",
+            time: new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" })
+          });
+
+          try {
+            await db.collection("users").doc(uid).set(
+              {
+                balanceSyp: nextBal,
+                transactions: txs.slice(0, 30),
+                currencyVersion: "v4",
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              },
+              { merge: true }
+            );
+            toast(sign > 0 ? "تمت إضافة الرصيد" : "تم خصم الرصيد");
+          } catch (e) {
+            toast("فشل التعديل: " + (e?.code || e?.message || "permission-denied"));
+          }
+        };
+
+        card.querySelector(".add-btn").onclick = () => mutateBalance(1);
+        card.querySelector(".sub-btn").onclick = () => mutateBalance(-1);
+
+        card.querySelector(".save-dep-btn").onclick = async () => {
+          const nextDep = Math.max(0, Number(card.querySelector(".dep-input").value || 0));
+          try {
+            await db.collection("users").doc(uid).set(
+              {
+                totalDepositedSyp: nextDep,
+                currencyVersion: "v4",
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              },
+              { merge: true }
+            );
+            toast("تم تحديث حالة VIP");
+          } catch (e) {
+            toast("فشل تحديث VIP: " + (e?.code || e?.message || "permission-denied"));
+          }
+        };
+      });
+    }
+
+    function renderTx() {
+      $("txList").innerHTML = txCache.length
+        ? txCache
+            .map((tx) => {
+              const isPending = tx.status === "pending";
+              return `
+                <article class="tx-card" data-txid="${tx.id}">
+                  <div class="row-top">
+                    <div>
+                      <strong>${tx.type === "deposit" ? "طلب إيداع" : "طلب سحب"} — ${tx.userName || "مستخدم"}</strong>
+                      <div class="sub">الرقم: ${tx.id} • المحفظة: ${tx.account || "-"} • المرجع: ${tx.ref || "-"}</div>
+                    </div>
+                    <span class="badge ${isPending ? "badge-pend" : "badge-ok"}">${tx.status || "pending"}</span>
+                  </div>
+                  <div style="margin-bottom:8px">المبلغ: <strong>${fmt(tx.amountSyp)}</strong></div>
+                  ${
+                    isPending
+                      ? `<div style="display:flex;gap:6px">
+                          <button type="button" class="btn btn-ok approve-tx">اعتماد</button>
+                          <button type="button" class="btn btn-del reject-tx">رفض</button>
+                        </div>`
+                      : ""
+                  }
+                </article>
+              `;
+            })
+            .join("")
+        : `<div class="card sub">لا توجد طلبات في tx_requests.</div>`;
+
+      $("txList").querySelectorAll(".tx-card").forEach((card) => {
+        const txId = card.dataset.txid;
+        const tx = txCache.find((x) => x.id === txId);
+        if (!tx) return;
+
+        card.querySelector(".approve-tx")?.addEventListener("click", async () => {
+          try {
+            const rawName = String(tx.userName || "").trim().toLowerCase();
+            const candidates = [
+              "user_" + encodeURIComponent(rawName),
+              "user_" + rawName
+            ];
+            let matchedDoc = null;
+            for (const docId of candidates) {
+              if (!rawName) break;
+              const snap = await db.collection("users").doc(docId).get();
+              if (snap.exists) {
+                matchedDoc = snap;
+                break;
+              }
+            }
+
+            if (matchedDoc && tx.type === "deposit") {
+              const uData = matchedDoc.data();
+              const amt = Number(tx.amountSyp || 0);
+              const nextBal = Number((Number(uData.balanceSyp || 0) + amt).toFixed(2));
+              const nextDep = Number((Number(uData.totalDepositedSyp || 0) + amt).toFixed(2));
+              await matchedDoc.ref.set(
+                { balanceSyp: nextBal, totalDepositedSyp: nextDep, currencyVersion: "v4" },
+                { merge: true }
+              );
+            } else if (tx.type === "deposit") {
+              toast("تم اعتماد الطلب، لكن لم يُعثر على حساب المستخدم لتحديث رصيده تلقائياً");
+            }
+
+            await db.collection("tx_requests").doc(txId).set({ status: "approved" }, { merge: true });
+            if (matchedDoc || tx.type !== "deposit") toast("تم اعتماد الطلب");
+          } catch (e) {
+            toast("فشل الاعتماد: " + (e?.code || e?.message || "permission-denied"));
+          }
+        });
+
+        card.querySelector(".reject-tx")?.addEventListener("click", async () => {
+          try {
+            await db.collection("tx_requests").doc(txId).set({ status: "rejected" }, { merge: true });
+            toast("تم رفض الطلب");
+          } catch (e) {
+            toast("فشل الرفض: " + (e?.code || e?.message || "permission-denied"));
+          }
+        });
+      });
+    }
+
+    function updateDiagSummary() {
+      if (usersReady && txReady) {
+        setDiag(`متصل مباشرة: ${usersCache.length} حساب في users و ${txCache.length} طلب في tx_requests`, "ok");
+      }
+    }
+
+    function startLiveListeners() {
+      stopListeners();
+      usersReady = false;
+      txReady = false;
+      setDiag("جاري قراءة users و tx_requests من Firestore...");
+
+      unsubUsers = db.collection("users").onSnapshot(
+        (snap) => {
+          usersCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          usersReady = true;
+          renderStats();
+          renderUsers();
+          updateDiagSummary();
+        },
+        (e) => {
+          setDiag(`خطأ قراءة users: ${e?.code || e?.message || "permission-denied"}`, "err");
+        }
+      );
+
+      unsubTx = db.collection("tx_requests").onSnapshot(
+        (snap) => {
+          txCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          txReady = true;
+          renderStats();
+          renderTx();
+          updateDiagSummary();
+        },
+        (e) => {
+          setDiag(`خطأ قراءة tx_requests: ${e?.code || e?.message || "permission-denied"}`, "err");
+        }
+      );
+    }
+
+    $("unlockBtn").onclick = () => {
+      if ($("pinInput").value.trim() === ADMIN_PIN) setUnlocked(true);
+      else toast("رمز الإدارة غير صحيح");
+    };
+    $("lockBtn").onclick = () => setUnlocked(false);
+    $("refreshBtn").onclick = startLiveListeners;
+    $("clearSearchBtn").onclick = () => {
+      $("searchUserInput").value = "";
+      $("vipFilterSelect").value = "all";
+      renderUsers();
+    };
+    $("searchUserInput").oninput = renderUsers;
+    $("vipFilterSelect").onchange = renderUsers;
+
+    $("tabUsersBtn").onclick = () => {
+      $("tabUsersBtn").classList.add("active");
+      $("tabTxBtn").classList.remove("active");
+      $("usersSection").classList.remove("hidden");
+      $("txSection").classList.add("hidden");
+    };
+    $("tabTxBtn").onclick = () => {
+      $("tabTxBtn").classList.add("active");
+      $("tabUsersBtn").classList.remove("active");
+      $("txSection").classList.remove("hidden");
+      $("usersSection").classList.add("hidden");
+    };
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") setUnlocked(true);
+  </script>
+</body>
+</html>
