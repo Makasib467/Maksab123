@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة مكسب | v4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #ea580c;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .diag-bar {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .diag-bar.ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .diag-bar.err {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat,
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .source-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      line-height: 1.6;
+    }
+
+    .ledger-list {
+      margin-top: 6px;
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+      font-size: 11px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 150px 150px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    .btn-sec {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ok {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .user-card,
+    .tx-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .proof-quote {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      margin: 8px 0;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badges-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--card2);
+    }
+
+    .badge-ok {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .badge-new {
+      background: #ffedd5;
+      color: var(--accent);
+      border: 1px solid #fdba74;
+    }
+
+    .badge-pend {
+      background: #fef9c3;
+      color: #a16207;
+    }
+
+    .badge-rej {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .vip-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .lock-box {
+      max-width: 400px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      display: none;
+      z-index: 99;
+      max-width: 92%;
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .toolbar,
+      .filter-row,
+      .controls,
+      .tabs,
+      .vip-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-box">
+    <h2 style="margin-top:0;color:var(--accent)">قفل لوحة الإدارة</h2>
+    <div class="sub" style="margin-bottom:12px">أدخل رمز الإدارة لإدارة أرصدة v4 وطلبات شام كاش والمهمات والدعوات</div>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="رمز الإدارة" style="margin-bottom:10px" />
+    <button id="unlockBtn" class="btn" style="width:100%">دخول</button>
+  </div>
+
+  <div id="adminApp" class="wrap hidden">
+    <header class="hero">
+      <div>
+        <div style="font-size:18px;font-weight:900">لوحة إدارة مكسب (v4)</div>
+        <div class="sub" style="color:#cbd5e1">مراقبة مباشرة على Firestore • makasib123-c873a • Asia/Damascus</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <a class="btn btn-sec" href="./index.html">الواجهة</a>
+        <button id="refreshBtn" class="btn btn-sec" type="button">إعادة ربط</button>
+        <button id="lockBtn" class="btn btn-del" type="button">قفل</button>
+      </div>
+    </header>
+
+    <div id="diagBar" class="diag-bar">جاري الاتصال بقاعدة البيانات...</div>
+
+    <section class="stats">
+      <div class="stat">
+        <div id="totalUsersStat" class="stat-val">0</div>
+        <div class="sub">إجمالي الحسابات</div>
+      </div>
+      <div class="stat">
+        <div id="pendingTxStat" class="stat-val">0</div>
+        <div class="sub">طلبات معلقة (شام كاش + مهمات + دعوات)</div>
+      </div>
+      <div class="stat">
+        <div id="totalBalStat" class="stat-val">0 ل.س</div>
+        <div class="sub">مجموع الأرصدة (v4)</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button id="tabUsersBtn" class="tab-btn active" type="button">الحسابات والأرصدة</button>
+      <button id="tabTxBtn" class="tab-btn" type="button">طلبات شام كاش</button>
+      <button id="tabTasksBtn" class="tab-btn" type="button">المهمات المدفوعة</button>
+      <button id="tabRefBtn" class="tab-btn" type="button">مكافآت الدعوة</button>
+    </div>
+
+    <section id="usersSection">
+      <div class="toolbar">
+        <input id="searchUserInput" type="search" placeholder="ابحث بالاسم أو الهاتف..." />
+        <select id="vipFilterSelect">
+          <option value="all">كل الحسابات (الأحدث أولاً)</option>
+          <option value="new">الجدد (آخر 24 ساعة)</option>
+          <option value="vip">VIP مفتوح (إيداع &gt; 0)</option>
+          <option value="free">بدون VIP</option>
+        </select>
+        <button id="clearSearchBtn" class="btn btn-sec" type="button">مسح</button>
+      </div>
+      <div id="usersList"></div>
+    </section>
+
+    <section id="txSection" class="hidden">
+      <h3 style="margin:0 0 10px">طلبات شام كاش (إيداع / سحب)</h3>
+      <div class="filter-row">
+        <input id="txSearchInput" type="search" placeholder="بحث بالاسم أو رقم الطلب (SC-) أو المحفظة..." />
+        <select id="txTypeFilterSelect">
+          <option value="all">الكل (إيداع/سحب)</option>
+          <option value="deposit">إيداعات فقط</option>
+          <option value="withdraw">سحوبات فقط</option>
+        </select>
+        <select id="txFilterSelect">
+          <option value="pending">المعلقة فقط</option>
+          <option value="approved">المعتمدة</option>
+          <option value="rejected">المرفوضة</option>
+          <option value="all">كل الحالات</option>
+        </select>
+      </div>
+      <div id="txList"></div>
+    </section>
+
+    <section id="tasksSection" class="hidden">
+      <h3 style="margin:0 0 10px">مراجعة إثباتات المهمات المدفوعة (VIP) والمجانية</h3>
+      <div class="filter-row" style="grid-template-columns:1fr 190px">
+        <input id="taskSubSearchInput" type="search" placeholder="بحث بالاسم أو اسم المهمة أو المعرّف..." />
+        <select id="taskSubFilterSelect">
+          <option value="pending">المعلقة فقط</option>
+          <option value="approved">المعتمدة</option>
+          <option value="rejected">المرفوضة</option>
+          <option value="all">كل الحالات</option>
+        </select>
+      </div>
+      <div id="taskSubList"></div>
+    </section>
+
+    <section id="refSection" class="hidden">
+      <h3 style="margin:0 0 10px">طلبات مكافآت الدعوة (100 ل.س)</h3>
+      <div class="filter-row" style="grid-template-columns:1fr 190px">
+        <input id="refSearchInput" type="search" placeholder="بحث بالداعي أو المدعو أو رقم الطلب (REF-)..." />
+        <select id="refFilterSelect">
+          <option value="pending">المعلقة فقط</option>
+          <option value="approved">المعتمدة</option>
+          <option value="rejected">المرفوضة</option>
+          <option value="all">كل الحالات</option>
+        </select>
+      </div>
+      <div id="refList"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
