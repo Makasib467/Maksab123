@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة مكسب | Admin v4</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #ea580c;
+      --ok: #16a34a;
+      --danger: #dc2626;
+      --warn: #b45309;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 12px 72px;
+    }
+
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .status-bar {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-bar.err {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .kpi span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 18px; margin-top: 4px; display: block; }
+
+    .tabs, .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn, .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active, .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .row-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.55; }
+    .title { font-weight: 900; font-size: 14px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ok { background: var(--ok); }
+    .btn-del { background: #fee2e2; color: var(--danger); }
+    .btn-sec { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: #fef9c3;
+      color: var(--warn);
+    }
+
+    .badge.ok { background: #dcfce7; color: var(--ok); }
+    .badge.rej { background: #fee2e2; color: var(--danger); }
+
+    input, select {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .login-box { max-width: 420px; margin: 48px auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="loginScreen" class="card login-box">
+      <h2 style="margin:0 0 6px">لوحة إدارة مكسب</h2>
+      <div class="meta" style="margin-bottom:12px">أدخل رمز الإدارة للاتصال بقاعدة البيانات</div>
+      <form id="pinForm">
+        <input id="pinInput" type="password" dir="ltr" placeholder="رمز الإدارة" required />
+        <button type="submit" class="btn" style="width:100%">دخول</button>
+      </form>
+    </section>
+
+    <section id="panelScreen" class="hidden">
+      <div class="topbar">
+        <div>
+          <strong style="font-size:16px">إدارة مكسب | Maksab v4</strong>
+          <div class="meta">إدارة الطلبات، المهام، السحوبات المعلّقة، الحسابات، والدفتر المالي</div>
+        </div>
+        <div class="actions">
+          <button type="button" id="copyWithdrawalsBtn" class="btn btn-sec">نسخ السحوبات المعلّقة</button>
+          <button type="button" id="refreshBtn" class="btn btn-sec">تحديث</button>
+          <button type="button" id="lockBtn" class="btn btn-del">خروج</button>
+        </div>
+      </div>
+
+      <div id="statusBar" class="status-bar">
+        <span id="statusText">جاري الاتصال بـ Firestore...</span>
+        <span id="countsText"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><span>إيداعات قيد المراجعة</span><strong id="kpiPendingDep">0</strong></div>
+        <div class="kpi"><span>سحوبات قيد المراجعة</span><strong id="kpiPendingWd">0</strong></div>
+        <div class="kpi"><span>إثباتات مهام معلّقة</span><strong id="kpiPendingSub">0</strong></div>
+        <div class="kpi"><span>إجمالي الحسابات</span><strong id="kpiUsers">0</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-panel="tx">الطلبات المالية</button>
+        <button type="button" class="tab-btn" data-panel="subs">إثباتات المهام</button>
+        <button type="button" class="tab-btn" data-panel="users">الحسابات</button>
+        <button type="button" class="tab-btn" data-panel="ledger">الدفتر المالي</button>
+      </div>
+
+      <div id="panel-tx" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">طلبات الإيداع والسحب</h3>
+          <div class="filters" style="margin:0">
+            <button type="button" class="chip active" data-tx-filter="all">الكل</button>
+            <button type="button" class="chip" data-tx-filter="pending">قيد المراجعة</button>
+            <button type="button" class="chip" data-tx-filter="withdraw">سحوبات</button>
+            <button type="button" class="chip" data-tx-filter="deposit">إيداعات</button>
+            <button type="button" class="chip" data-tx-filter="approved">معتمد</button>
+            <button type="button" class="chip" data-tx-filter="rejected">مرفوض</button>
+          </div>
+        </div>
+        <div id="txList"></div>
+      </div>
+
+      <div id="panel-subs" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">إثباتات المهام</h3>
+          <div class="filters" style="margin:0">
+            <button type="button" class="chip active" data-sub-filter="all">الكل</button>
+            <button type="button" class="chip" data-sub-filter="pending">قيد المراجعة</button>
+            <button type="button" class="chip" data-sub-filter="approved">معتمد</button>
+            <button type="button" class="chip" data-sub-filter="rejected">مرفوض</button>
+          </div>
+        </div>
+        <div id="subsList"></div>
+      </div>
+
+      <div id="panel-users" class="card hidden">
+        <h3 style="margin:0 0 10px">المستخدمون</h3>
+        <input id="userSearchInput" type="search" placeholder="ابحث باسم المستخدم أو الهاتف..." />
+        <div id="usersList"></div>
+      </div>
+
+      <div id="panel-ledger" class="card hidden">
+        <h3 style="margin:0 0 10px">سجل الحركات (balance_ledger)</h3>
+        <div id="ledgerList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    const ADMIN_PIN = "2026";
+    const DAMASCUS_TZ = "Asia/Damascus";
+
+    const REJECT_REASONS = [
+      "الإثبات غير واضح أو ناقص",
+      "رقم العملية / المرجع غير مطابق",
+      "الطلب مكرر أو منتهي الصلاحية",
+      "لم يكتمل شرط الإيداع للباقة"
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUrCbRKsx-Nbkp8p-BASPbt3JbW8R0ZZM",
+      authDomain: "makasib123-c873a.firebaseapp.com",
+      projectId: "makasib123-c873a",
+      storageBucket: "makasib123-c873a.firebasestorage.app",
+      messagingSenderId: "226597504974",
+      appId: "1:226597504974:web:1def959be02798ba620d9f",
+      measurementId: "G-96V6K008W9"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v) => `${Number(v || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} ل.س`;
+    const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    let txDocs = [];
+    let subDocs = [];
+    let userDocs = [];
+    let ledgerDocs = [];
+    let userFilter = "";
+    let txFilter = "all";
+    let subFilter = "all";
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    function setStatus(msg, isErr = false) {
+      const bar = $("statusBar");
+      bar.classList.toggle("err", isErr);
+      $("statusText").textContent = msg;
+      $("countsText").textContent = `طلبات: ${txDocs.length} • مهام: ${subDocs.length} • حسابات: ${userDocs.length} • دفتر: ${ledgerDocs.length}`;
+    }
+
+    function renderKpis() {
+      $("kpiPendingDep").textContent = String(txDocs.filter((d) => d.type === "deposit" && d.status === "pending").length);
+      $("kpiPendingWd").textContent = String(txDocs.filter((d) => d.type === "withdraw" && d.status === "pending").length);
+      $("kpiPendingSub").textContent = String(subDocs.filter((d) => d.status === "pending").length);
+      $("kpiUsers").textContent = String(userDocs.length);
+    }
+
+    function statusBadge(st) {
+      const s = String(st || "pending").toLowerCase();
+      if (s === "approved") return `<span class="badge ok">معتمد</span>`;
+      if (s === "rejected") return `<span class="badge rej">مرفوض</span>`;
+      return `<span class="badge">قيد المراجعة</span>`;
+    }
+
+    function askRejectReason(defaultTitle) {
+      const choices = REJECT_REASONS.map((r, i) => `${i + 1}) ${r}`).join("\n");
+      const raw = prompt(`${defaultTitle}\nاختر رقماً أو اكتب سبباً مخصصاً:\n${choices}`, "1");
+      if (raw === null) return null;
+      const trimmed = raw.trim();
+      const idx = Number(trimmed) - 1;
+      if (Number.isInteger(idx) && REJECT_REASONS[idx]) return REJECT_REASONS[idx];
+      return trimmed || REJECT_REASONS[0];
+    }
+
+    function renderTx() {
+      const list = txDocs.filter((d) => {
+        if (txFilter === "all") return true;
+        if (txFilter === "withdraw" || txFilter === "deposit") return d.type === txFilter;
+        return String(d.status || "pending") === txFilter;
+      });
+
+      $("txList").innerHTML = list.length ? list.map((d) => `
+        <div class="row-card">
+          <div>
+            <div class="title">${esc(d.userName || d.userDocId)} — ${d.type === "deposit" ? "إيداع" : "سحب"} (${fmt(d.amountSyp)}) ${statusBadge(d.status)}</div>
+            <div class="meta">رقم: ${esc(d.id)} • محفظة: ${esc(d.account || "-")} • مرجع: ${esc(d.ref || "-")}</div>
+            ${d.offerName ? `<div class="meta">العرض: ${esc(d.offerName)}</div>` : ""}
+            ${d.rejectReason ? `<div class="meta" style="color:var(--danger)">سبب الرفض: ${esc(d.rejectReason)}</div>` : ""}
+          </div>
+          <div class="actions">
+            ${d.status === "pending" ? `
+              <button type="button" class="btn btn-ok" data-tx-approve="${esc(d.id)}">اعتماد</button>
+              <button type="button" class="btn btn-del" data-tx-reject="${esc(d.id)}">رفض</button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("") : `<div class="meta">لا توجد طلبات مطابقة للفلتر.</div>`;
+    }
+
+    function renderSubs() {
+      const list = subDocs.filter((d) => subFilter === "all" || String(d.status || "pending") === subFilter);
+      $("subsList").innerHTML = list.length ? list.map((d) => {
+        const subId = d.id || `${d.userDocId}_${d.taskId}`;
+        const isApproved = String(d.status || "").toLowerCase() === "approved";
+        return `
+          <div class="row-card sub-row">
+            <div>
+              <div class="title">${esc(d.userName || d.userDocId)} — ${esc(d.taskId)} ${statusBadge(d.status)}</div>
+              <div class="meta">المكافأة: ${fmt(d.rewardSyp)} • الإثبات: ${esc(d.proofText || "-")}</div>
+              ${d.rejectReason ? `<div class="meta" style="color:var(--danger)">سبب الرفض: ${esc(d.rejectReason)}</div>` : ""}
+            </div>
+            <div class="actions">
+              ${d.status === "pending" ? `
+                <button type="button" class="btn btn-ok" data-sub-approve="${esc(subId)}">اعتماد المكافأة</button>
+                <button type="button" class="btn btn-del" data-sub-reject="${esc(subId)}">رفض</button>
+              ` : ""}
+              ${!isApproved ? `
+                <button
+                  type="button"
+                  class="btn btn-sec"
+                  data-reopen-task="${esc(d.taskId)}"
+                  data-user-doc="${esc(d.userDocId)}"
+                  data-sub-id="${esc(subId)}"
+                >إعادة فتح المهمة</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="meta">لا توجد إثباتات مهام.</div>`;
+    }
+
+    function renderUsers() {
+      const q = userFilter.trim().toLowerCase();
+      const list = userDocs.filter((u) => !q || String(u.name || u.id || "").toLowerCase().includes(q) || String(u.phone || "").toLowerCase().includes(q));
+      $("usersList").innerHTML = list.length ? list.map((u) => `
+        <div class="row-card">
+          <div>
+            <div class="title">${esc(u.name || u.id)}</div>
+            <div class="meta">الرصيد: ${fmt(u.balanceSyp)} • الإيداع المعتمد: ${fmt(u.totalDepositedSyp)} • الهاتف: ${esc(u.phone || "-")}</div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-ok" data-adjust-bal="${esc(u.id)}">تعديل رصيد</button>
+            <button type="button" class="btn btn-sec" data-reset-pass="${esc(u.id)}">تصفير كلمة السر</button>
+          </div>
+        </div>
+      `).join("") : `<div class="meta">لا توجد حسابات.</div>`;
+    }
+
+    function renderLedger() {
+      $("ledgerList").innerHTML = ledgerDocs.length ? ledgerDocs.map((l) => `
+        <div class="row-card">
+          <div>
+            <div class="title">${esc(l.userName || l.userDocId)} — ${esc(l.sourceType || "")}</div>
+            <div class="meta">الرصيد: ${fmt(l.deltaBalanceSyp)} • الإيداع: ${fmt(l.deltaDepositedSyp)} • ${esc(l.note || "")}</div>
+          </div>
+        </div>
+      `).join("") : `<div class="meta">لا توجد قيود.</div>`;
+    }
+
+    async function writeLedger({ refId, userDocId, userName, sourceType, deltaBalanceSyp = 0, deltaDepositedSyp = 0, note = "" }) {
+      const docId = "led_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      await db.collection("balance_ledger").doc(docId).set({
+        id: docId,
+        refId,
+        userDocId,
+        userName: userName || "",
+        sourceType,
+        note,
+        deltaBalanceSyp: Number(deltaBalanceSyp || 0),
+        deltaDepositedSyp: Number(deltaDepositedSyp || 0),
+        timezone: DAMASCUS_TZ,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    async function reopenTaskForUser({ userDocId, taskId, submissionId }) {
+      if (!userDocId || !taskId) throw new Error("بيانات ناقصة");
+      const normalizedDocId = String(userDocId).trim();
+      const cleanTaskId = String(taskId).trim();
+      const primarySubId = String(submissionId || `${normalizedDocId}_${cleanTaskId}`).trim();
+
+      const batch = db.batch();
+      batch.delete(db.collection("task_submissions").doc(primarySubId));
+
+      const snap = await db.collection("task_submissions")
+        .where("userDocId", "==", normalizedDocId)
+        .where("taskId", "==", cleanTaskId)
+        .get();
+      snap.forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+
+      const userRef = db.collection("users").doc(normalizedDocId);
+      await db.runTransaction(async (tx) => {
+        const uSnap = await tx.get(userRef);
+        if (!uSnap.exists) return;
+        const curr = Array.isArray(uSnap.data()?.completedTasks) ? uSnap.data().completedTasks : [];
+        const removeSet = new Set([cleanTaskId, `${normalizedDocId}_${cleanTaskId}`]);
+        tx.update(userRef, {
+          completedTasks: curr.filter((k) => !removeSet.has(String(k))),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    }
+
+    function bindListeners() {
+      db.collection("tx_requests").orderBy("createdAt", "desc").limit(100).onSnapshot((s) => {
+        txDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderTx(); renderKpis();
+        setStatus("متصل بـ Firestore بنجاح");
+      }, (e) => setStatus("خطأ في قراءة الطلبات: " + e.message, true));
+
+      db.collection("task_submissions").limit(120).onSnapshot((s) => {
+        subDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderSubs(); renderKpis();
+        setStatus("متصل بـ Firestore بنجاح");
+      }, (e) => setStatus("خطأ في قراءة المهام: " + e.message, true));
+
+      db.collection("users").limit(150).onSnapshot((s) => {
+        userDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderUsers(); renderKpis();
+        setStatus("متصل بـ Firestore بنجاح");
+      }, (e) => setStatus("خطأ في قراءة الحسابات: " + e.message, true));
+
+      db.collection("balance_ledger").orderBy("createdAt", "desc").limit(100).onSnapshot((s) => {
+        ledgerDocs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderLedger();
+      }, () => {});
+    }
+
+    $("pinForm").onsubmit = (e) => {
+      e.preventDefault();
+      if ($("pinInput").value.trim() !== ADMIN_PIN) return toast("رمز الإدارة غير صحيح");
+      $("loginScreen").classList.add("hidden");
+      $("panelScreen").classList.remove("hidden");
+      bindListeners();
+    };
+
+    $("lockBtn").onclick = () => location.reload();
+    $("refreshBtn").onclick = () => { renderTx(); renderSubs(); renderUsers(); renderLedger(); renderKpis(); toast("تم التحديث"); };
+    $("userSearchInput").oninput = (e) => { userFilter = e.target.value; renderUsers(); };
+
+    $("copyWithdrawalsBtn").onclick = async () => {
+      const pending = txDocs.filter((d) => d.type === "withdraw" && d.status === "pending");
+      if (!pending.length) return toast("لا توجد سحوبات معلّقة");
+      const text = pending.map((d, i) => `${i + 1}. ${d.userName || d.userDocId} | ${d.account || "-"} | ${fmt(d.amountSyp)} | ${d.id}`).join("\n");
+      try { await navigator.clipboard.writeText(text); toast(`تم نسخ ${pending.length} سحب معلّق`); }
+      catch { toast("تعذر النسخ"); }
+    };
+
+    document.querySelectorAll("[data-panel]").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll("[data-panel]").forEach((x) => x.classList.toggle("active", x === b));
+        ["tx", "subs", "users", "ledger"].forEach((p) => $("panel-" + p).classList.toggle("hidden", p !== b.dataset.panel));
+      };
+    });
+
+    document.querySelectorAll("[data-tx-filter]").forEach((b) => {
+      b.onclick = () => {
+        txFilter = b.dataset.txFilter;
+        document.querySelectorAll("[data-tx-filter]").forEach((x) => x.classList.toggle("active", x === b));
+        renderTx();
+      };
+    });
+
+    document.querySelectorAll("[data-sub-filter]").forEach((b) => {
+      b.onclick = () => {
+        subFilter = b.dataset.subFilter;
+        document.querySelectorAll("[data-sub-filter]").forEach((x) => x.classList.toggle("active", x === b));
+        renderSubs();
+      };
+    });
+
+    document.addEventListener("click", async (e) => {
+      const reopenBtn = e.target.closest("[data-reopen-task]");
+      if (reopenBtn) {
+        if (!confirm("هل أنت متأكد من إعادة فتح هذه المهمة وحذف سجل التقديم الحالي؟")) return;
+        reopenBtn.disabled = true;
+        const prev = reopenBtn.textContent;
+        reopenBtn.textContent = "جارٍ الفتح...";
+        try {
+          await reopenTaskForUser({ userDocId: reopenBtn.dataset.userDoc, taskId: reopenBtn.dataset.reopenTask, submissionId: reopenBtn.dataset.subId });
+          toast("تم حذف القفل وإعادة فتح المهمة");
+        } catch {
+          reopenBtn.disabled = false;
+          reopenBtn.textContent = prev;
+          toast("تعذر إعادة فتح المهمة");
+        }
+        return;
+      }
+
+      const txApp = e.target.closest("[data-tx-approve]");
+      if (txApp) {
+        const id = txApp.dataset.txApprove;
+        const tx = txDocs.find((x) => x.id === id);
+        if (!tx || !tx.userDocId) return;
+        const txRef = db.collection("tx_requests").doc(id);
+        const uRef = db.collection("users").doc(tx.userDocId);
+        let applied = false;
+        await db.runTransaction(async (t) => {
+          const txSnap = await t.get(txRef);
+          if (!txSnap.exists || txSnap.data()?.status === "approved") return;
+          const uSnap = await t.get(uRef);
+          const currBal = Number(uSnap.data()?.balanceSyp || 0);
+          const currDep = Number(uSnap.data()?.totalDepositedSyp || 0);
+          const amt = Number(tx.amountSyp || 0);
+          if (tx.type === "deposit") {
+            t.set(uRef, { totalDepositedSyp: currDep + amt, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          } else {
+            t.set(uRef, { balanceSyp: Math.max(0, currBal - amt), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          }
+          t.update(txRef, { status: "approved", rejectReason: "" });
+          applied = true;
+        });
+        if (!applied) return toast("الطلب معتمد مسبقاً");
+        await writeLedger({
+          refId: id, userDocId: tx.userDocId, userName: tx.userName,
+          sourceType: tx.type === "deposit" ? "deposit_approved" : "withdraw_approved",
+          deltaBalanceSyp: tx.type === "withdraw" ? -Number(tx.amountSyp || 0) : 0,
+          deltaDepositedSyp: tx.type === "deposit" ? Number(tx.amountSyp || 0) : 0,
+          note: tx.offerName || ""
+        });
+        toast("تم اعتماد الطلب");
+        return;
+      }
+
+      const txRej = e.target.closest("[data-tx-reject]");
+      if (txRej) {
+        const id = txRej.dataset.txReject;
+        const reason = askRejectReason("سبب رفض الطلب المالي:");
+        if (reason === null) return;
+        await db.collection("tx_requests").doc(id).update({ status: "rejected", rejectReason: reason });
+        toast("تم رفض الطلب");
+        return;
+      }
+
+      const subApp = e.target.closest("[data-sub-approve]");
+      if (subApp) {
+        const id = subApp.dataset.subApprove;
+        const sub = subDocs.find((x) => (x.id || `${x.userDocId}_${x.taskId}`) === id);
+        if (!sub || !sub.userDocId) return;
+        const subRef = db.collection("task_submissions").doc(id);
+        const uRef = db.collection("users").doc(sub.userDocId);
+        let applied = false;
+        await db.runTransaction(async (t) => {
+          const subSnap = await t.get(subRef);
+          if (!subSnap.exists || subSnap.data()?.status === "approved") return;
+          const uSnap = await t.get(uRef);
+          const currBal = Number(uSnap.data()?.balanceSyp || 0);
+          const reward = Number(sub.rewardSyp || 0);
+          t.set(uRef, { balanceSyp: currBal + reward, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          t.update(subRef, { status: "approved", rejectReason: "" });
+          applied = true;
+        });
+        if (!applied) return toast("المكافأة معتمدة مسبقاً");
+        await writeLedger({
+          refId: id, userDocId: sub.userDocId, userName: sub.userName,
+          sourceType: "task_reward", deltaBalanceSyp: Number(sub.rewardSyp || 0), note: sub.taskId || ""
+        });
+        toast("تم اعتماد المكافأة");
+        return;
+      }
+
+      const subRej = e.target.closest("[data-sub-reject]");
+      if (subRej) {
+        const id = subRej.dataset.subReject;
+        const reason = askRejectReason("سبب رفض إثبات المهمة:");
+        if (reason === null) return;
+        await db.collection("task_submissions").doc(id).update({ status: "rejected", rejectReason: reason });
+        toast("تم رفض الإثبات");
+        return;
+      }
+
+      const adjBtn = e.target.closest("[data-adjust-bal]");
+      if (adjBtn) {
+        const uid = adjBtn.dataset.adjustBal;
+        const raw = prompt("أدخل مبلغ التعديل للرصيد (مثال 1500 أو -1500):");
+        if (raw === null) return;
+        const delta = Number(raw);
+        if (!Number.isFinite(delta) || delta === 0) return toast("مبلغ غير صالح");
+        const uRef = db.collection("users").doc(uid);
+        await db.runTransaction(async (t) => {
+          const snap = await t.get(uRef);
+          const curr = Number(snap.data()?.balanceSyp || 0);
+          t.set(uRef, { balanceSyp: Math.max(0, curr + delta), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        });
+        await writeLedger({ refId: "adj_" + Date.now(), userDocId: uid, sourceType: "admin_adjust", deltaBalanceSyp: delta, note: "تسوية يدوية" });
+        toast("تم تعديل الرصيد");
+        return;
+      }
+
+      const resetBtn = e.target.closest("[data-reset-pass]");
+      if (resetBtn) {
+        const uid = resetBtn.dataset.resetPass;
+        await db.collection("users").doc(uid).set({ passwordHash: "", updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        toast("تم تصفير كلمة السر");
+      }
+    });
+  </script>
+</body>
+</html>
